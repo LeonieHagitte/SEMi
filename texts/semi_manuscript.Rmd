@@ -1345,7 +1345,7 @@ For metric invariance, cultural cluster was selected as the first partitioning v
 Within both resulting branches, the next partition was based on age, at approximately `r fmt(metric_age_left, 1)` years. 
 Further age-based partitions occurred at approximately 65 and 79 years, together with an additional distinction between Western and Nordic countries within one subgroup. 
  
-```{r metric-tree, echo=FALSE,fig.width=14, fig.height=9, out.width="100%",fig.cap="Note. The tree identifies subgroup differences in CASP-12 factor loadings. Internal nodes show splitting variables, likelihood-ratio (LR) statistics, and sample sizes (N); terminal nodes report estimated loadings for the eight non-anchor indicators.", fig.align="center"}
+```{r metric-tree, echo=FALSE,fig.width=14, fig.height=9, fig.pos="H", out.width="100%",fig.cap="Note. The tree identifies subgroup differences in CASP-12 factor loadings. Internal nodes show splitting variables, likelihood-ratio (LR) statistics, and sample sizes (N); terminal nodes report estimated loadings for the eight non-anchor indicators.", fig.align="center"}
 metric_tree <- rpart.plot::prp(
   metric_rpart,
   left = FALSE,
@@ -1367,7 +1367,7 @@ Cultural cluster was subsequently selected in both age-defined branches, consist
 Further age-based partitions occurred at 68.5 and 69.5 years among younger participants and at 86.5 and 87.5 years among older participants. 
 Gender was not selected as a partitioning variable. 
 
-```{r scalar-tree, echo=FALSE,fig.width=14, fig.height=9, out.width="100%",fig.cap="Note. The tree identifies subgroup differences in CASP-12 item intercepts. Internal nodes show splitting variables, likelihood-ratio (LR) statistics, and sample sizes (N); terminal nodes report estimated intercepts for the eight non-anchor indicators.", fig.align="center"}
+```{r scalar-tree, echo=FALSE,fig.width=14, fig.height=9, fig.pos="H", out.width="100%",fig.cap="Note. The tree identifies subgroup differences in CASP-12 item intercepts. Internal nodes show splitting variables, likelihood-ratio (LR) statistics, and sample sizes (N); terminal nodes report estimated intercepts for the eight non-anchor indicators.", fig.align="center"}
 scalar_tree <- rpart.plot::prp(
   scalar_rpart,
   left = FALSE,
@@ -1387,7 +1387,7 @@ The scalar tree therefore indicated a combination of age- and culture-related in
 ### Partial Dependence Plots 
 
 The PDP show the factor loadings, predicted by the SEM forest, across age while averaging over the remaining predictors. 
-The PDPs were generated based on 10 trees with a depth of 3 and a case-minimum of 500. 
+The PDPs were generated based on 50 trees with a depth of 3 and a case-minimum of 500. 
 
 ```{r, include=FALSE}
 importance_plot_50 <- readRDS(
@@ -1399,10 +1399,7 @@ pdp_plot_50 <- readRDS(
 )
 ```
 
-\begin{figure}[H]
-\centering
-\makebox[\linewidth][c]{%
-```{r forest-combined, echo=FALSE, warning=FALSE, message=FALSE, fig.width=11.5, fig.height=5, out.width="1.2\\linewidth"}
+```{r forest-combined, echo=FALSE, warning=FALSE, message=FALSE, fig.width=10.5, fig.height=5, out.width="100%", fig.align="center", fig.pos="H", fig.cap="Note. Panel A shows permutation variable importance for age, gender, and cultural cluster, with gray points representing estimates from individual trees and black diamonds indicating mean importance across the 50-tree SEM forest. Panel B shows partial dependence plots of forest-predicted factor loadings for the non-anchor indicators (2 and 3) of Control (C), Autonomy (A), Pleasure (P), and Self-Realization (S). Solid and dashed lines represent indicators 2 and 3, respectively. Age is displayed in years, restricted to the 2.5th–97.5th percentiles of the observed age distribution."}
 library(patchwork)
 
 combined_plot_50 <- (
@@ -1413,10 +1410,6 @@ combined_plot_50 <- (
 
 combined_plot_50
 ```
-}
-\caption{Note. Panel A shows permutation variable importance for age, gender, and cultural cluster, with gray points representing estimates from individual trees and black diamonds indicating mean importance across the 10-tree SEM forest. Panel B shows partial dependence plots of forest-predicted factor loadings for the non-anchor indicators (2 and 3) of Control (C), Autonomy (A), Pleasure (P), and Self-Realization (S). Solid and dashed lines represent indicators 2 and 3, respectively. Age is displayed in years, restricted to the 2.5th–97.5th percentiles of the observed age distribution.}
-\vspace{0.4em}
-\end{figure}
 
 The PDPs suggest that some of the inspected loadings might be non-linearly moderated by age. 
 For the items A2 and A3, loadings were rather stable at the lower age range and decreased with age, the largest difference occuring between mid-60s and early 70s. 
