@@ -862,7 +862,7 @@ Overall, at least one noise predictor was selected in `r robustness_pct("any_noi
 
 For comparison, the potential consequences of testing multiple candidate moderators in MNLFA were examined analytically. 
 Under the assumption of `r mnlfa_multiplicity$k` independent tests of true null hypotheses, each conducted at a nominal significance level of `r sprintf("%.2f", mnlfa_multiplicity$alpha)`, the probability of at least one false rejection is `r multiplicity_pct("fwer_independent")`%. 
-Applying a Bonferroni correction reduces the individual significance threshold to `r sprintf("%.3f", mnlfa_multiplicity$alpha_bonferroni)` and the corresponding family-wise error probability under independence to `r multiplicity_pct("fwer_independent_bonferroni")`%. 
+Applying a Bonferroni correction reduces the individual significance threshold to `r sprintf("%.3f", mnlfa_multiplicity$alpha_bonferroni)` and the corresponding family-wise error probability under independence to `r multiplicity_pct("fwer_independent_bonferroni")`%, at the cost of reduced statistical power to detect true moderation effects.
 These theoretical probabilities illustrate the potential effects of multiple testing but do not represent empirically observed MNLFA error rates.
 
 # Illustrative Application: Quality of Life (CASP-12)
@@ -1390,12 +1390,12 @@ The PDP show the factor loadings, predicted by the SEM forest, across age while 
 The PDPs were generated based on 10 trees with a depth of 3 and a case-minimum of 500. 
 
 ```{r, include=FALSE}
-importance_plot <- readRDS(
-  "C:/Users/Leonie.Hagitte/Desktop/gh/SEMi/future_build/importance_plot.rds"
+importance_plot_50 <- readRDS(
+  "C:/Users/Leonie.Hagitte/Desktop/gh/SEMi/future_build/importance_plot_50.rds"
 )
 
-pdp_plot <- readRDS(
-  "C:/Users/Leonie.Hagitte/Desktop/gh/SEMi/future_build/pdp_plot.rds"
+pdp_plot_50 <- readRDS(
+  "C:/Users/Leonie.Hagitte/Desktop/gh/SEMi/future_build/pdp_plot_50.rds"
 )
 ```
 
@@ -1405,13 +1405,13 @@ pdp_plot <- readRDS(
 ```{r forest-combined, echo=FALSE, warning=FALSE, message=FALSE, fig.width=11.5, fig.height=5, out.width="1.2\\linewidth"}
 library(patchwork)
 
-combined_plot <- (
-  importance_plot | pdp_plot
+combined_plot_50 <- (
+  importance_plot_50 | pdp_plot_50
 ) +
   plot_layout(widths = c(1, 2.2)) +
   plot_annotation(tag_levels = "A")
 
-combined_plot
+combined_plot_50
 ```
 }
 \caption{Note. Panel A shows permutation variable importance for age, gender, and cultural cluster, with gray points representing estimates from individual trees and black diamonds indicating mean importance across the 10-tree SEM forest. Panel B shows partial dependence plots of forest-predicted factor loadings for the non-anchor indicators (2 and 3) of Control (C), Autonomy (A), Pleasure (P), and Self-Realization (S). Solid and dashed lines represent indicators 2 and 3, respectively. Age is displayed in years, restricted to the 2.5th–97.5th percentiles of the observed age distribution.}

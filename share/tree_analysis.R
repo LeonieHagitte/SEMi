@@ -979,11 +979,260 @@ pdp_plot <- ggplot(
     )
   )
 #-----------------------------------------------------------------------------
+forest_control_50 <- semtree::semforest_control(
+  num.trees = 50,
+  sampling = "subsample",
+  control = forest_tree_control,
+  mtry = 2
+)
+
+forest_control_50
+
+
+#########################################
+# Fit metric forest
+#########################################
+
+set.seed(202609161)
+
+t_metric_50 <- system.time({
+  
+  metric_forest_50 <- semtree::semforest(
+    model = fit_casp_openmx2$baseline_fit,
+    data = tree_data,
+    predictors = c(
+      "age_z",
+      "female",
+      "cultural_cluster"
+    ),
+    control = forest_control_50,
+    constraints = metric_constraints,
+    seeds = TRUE
+  )
+  
+})
+
+t_metric_50
+
+metric_forest_50
+summary(metric_forest_50)
+
+# Save immediately
+saveRDS(
+  metric_forest_50,
+  "metric_forest_depth3_min500_50trees.rds"
+)
+
+#########################################
+# Partial dependence for age
+#########################################
+
+pd_metric_50 <- semtree::partialDependence(
+  metric_forest_50,
+  data = tree_data,
+  reference.var = "age_z",
+  support = 20
+)
+
+saveRDS(
+  pd_metric_50,
+  "pd_metric_depth3_min500_50trees.rds"
+)
+
+
+#########################################
+# Prepare PDP for plotting
+#########################################
+
+metric_pars <- c(
+  "lambda_C2", "lambda_C3",
+  "lambda_A2", "lambda_A3",
+  "lambda_P2", "lambda_P3",
+  "lambda_S2", "lambda_S3"
+)
+
+pd_50 <- as.data.frame(pd_metric_50$samples)
+
+names(pd_50)
+
+pd_long_50 <- pd_50 %>%
+  select(age_z, all_of(metric_pars)) %>%
+  pivot_longer(
+    cols = all_of(metric_pars),
+    names_to = "parameter",
+    values_to = "loading"
+  ) %>%
+  mutate(
+    age = age_mean + age_z * age_sd
+  )
+
+
+#########################################
+# Restrict displayed age range
+#########################################
+
+age_z_limits <- quantile(
+  tree_data$age_z,
+  probs = c(.025, .975),
+  na.rm = TRUE
+)
+
+age_limits <- age_mean + age_z_limits * age_sd
+
+
+#########################################
+# Plot
+#########################################
+
+ggplot(
+  pd_long_50 %>%
+    filter(
+      age >= age_limits[1],
+      age <= age_limits[2]
+    ),
+  aes(x = age, y = loading)
+) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.5) +
+  facet_wrap(
+    ~ parameter,
+    scales = "free_y",
+    ncol = 4
+  ) +
+  labs(
+    x = "Age (years)",
+    y = "Forest-predicted loading"
+  ) +
+  theme_minimal()
+
+#--------------------------------------------
+pd_plot_50 <- pd_long_50 %>%
+  filter(
+    age >= age_limits[1],
+    age <= age_limits[2]
+  ) %>%
+  mutate(
+    factor = case_when(
+      grepl("^lambda_C", parameter) ~ "C",
+      grepl("^lambda_A", parameter) ~ "A",
+      grepl("^lambda_P", parameter) ~ "P",
+      grepl("^lambda_S", parameter) ~ "S"
+    ),
+    indicator = case_when(
+      grepl("2$", parameter) ~ "Indicator 2",
+      grepl("3$", parameter) ~ "Indicator 3"
+    )
+  )
+
+
+pdp_plot_50 <- ggplot(
+  pd_plot_50,
+  aes(
+    x = age,
+    y = loading,
+    linetype = indicator,
+    group = parameter
+  )
+) +
+  geom_line(
+    linewidth = 0.7,
+    colour = "#343231"
+  ) +
+  geom_point(
+    size = 1.3,
+    colour = "#343231"
+  ) +
+  facet_wrap(
+    ~ factor,
+    ncol = 2,
+    scales = "fixed",
+    axes = "all",
+    axis.labels = "all"
+  ) +
+  scale_x_continuous(
+    breaks = seq(50, 90, by = 10)
+  ) +
+  scale_y_continuous(
+    breaks = seq(0.4, 1.8, by = 0.2),
+    labels = function(x) {
+      ifelse(
+        seq_along(x) %% 2 == 1,
+        sprintf("%.1f", x),
+        ""
+      )
+    }
+  ) +
+  labs(
+    x = "Age (years)",
+    y = "Forest-predicted factor loading",
+    linetype = NULL
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    # Remove all gridlines and borders
+    panel.grid = element_blank(),
+    panel.border = element_blank(),
+    
+    # Match importance plot axes
+    axis.line = element_line(
+      colour = "#343231",
+      linewidth = 0.4
+    ),
+    axis.ticks = element_line(
+      colour = "#343231",
+      linewidth = 0.4
+    ),
+    
+    # Match text styling
+    axis.text = element_text(
+      colour = "#343231"
+    ),
+    axis.title = element_text(
+      colour = "#343231"
+    ),
+    axis.title.x = element_text(
+      margin = margin(t = 10)
+    ),
+    axis.title.y = element_text(
+      margin = margin(r = 10)
+    ),
+    
+    # Minimal facet labels
+    strip.background = element_blank(),
+    strip.text = element_text(
+      colour = "#343231",
+      face = "plain",
+      size = 12
+    ),
+    
+    # Keep legend inside
+    legend.position = "inside",
+    legend.position.inside = c(0.95, 0.65),
+    legend.background = element_blank(),
+    legend.key = element_blank(),
+    legend.text = element_text(
+      colour = "#343231"
+    ),
+    
+    # White background
+    plot.background = element_rect(
+      fill = "white",
+      colour = NA
+    ),
+    panel.background = element_rect(
+      fill = "white",
+      colour = NA
+    )
+  )
+
+#-----------------------------------------------------------------------------
 set.seed(20260916)
 
 metric_importance <- semtree::varimp(
-  metric_forest_10,
-  var.names = c("age_z", "female", "cultural_cluster")
+  metric_forest_50,
+  var.names = c("age_z", "female", "cultural_cluster"),
+  verbose = TRUE,
+  strict = FALSE
 )
 
 print(metric_importance, sort.values = TRUE)
@@ -999,7 +1248,7 @@ importance_results <- lapply(predictors, function(v) {
   
   tryCatch(
     semtree::varimp(
-      metric_forest_10,
+      metric_forest_50,
       var.names = v
     ),
     error = function(e) {
@@ -1047,7 +1296,7 @@ importance_df <- importance_df %>%
     )
   )
 
-importance_plot <- ggplot(
+importance_plot_50 <- ggplot(
   importance_df,
   aes(x = importance, y = predictor)
 ) +
@@ -1107,11 +1356,11 @@ importance_plot <- ggplot(
   )
 
 saveRDS(
-  importance_plot,
-  "importance_plot.rds"
+  importance_plot_50,
+  "importance_plot_50.rds"
 )
 
 saveRDS(
-  pdp_plot,
-  "pdp_plot.rds"
+  pdp_plot_50,
+  "pdp_plot_50.rds"
 )
