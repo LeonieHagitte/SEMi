@@ -15,10 +15,6 @@ Then run the contained files in the following order:
   - simulation_rt.R (This script contains the actual driver.)
   - measures_rt.R
 
-Please note that this is currently under construction, e.g. the simulation_rt.R script currently contains two design grids, one that is complete, and one test-grid.
-Currently the test-grid overwrites the full grid, because we are still in the process of properly setting up the simulation. 
-Later on this will be streamlined. 
-
 Please, feel free to report bugs if you encounter problems, to hagitte@mpib-berlin.mpg.de
 
 ## SLURM
@@ -36,5 +32,3 @@ Here are a few useful commands on a SLURM server:
 
 - Check how many of your jobs are currently running
 `squeue -u "$USER" -t RUNNING -h | wc -l`
-
--
