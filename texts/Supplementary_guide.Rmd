@@ -1,0 +1,465 @@
+---
+title: "Supplementary Material"
+subtitle: "Testing Measurement Invariance with Continuous Covariates: Comparing Moderated Nonlinear Factor Analysis and Structural Equation Model Trees"
+author: "Leonie Hagitte and Andreas M. Brandmaier"
+output:
+  pdf_document:
+    latex_engine: xelatex
+    keep_tex: true
+    number_sections: false
+    toc: false
+fontsize: 11pt
+documentclass: article
+geometry: "a4paper, margin=2cm"
+header-includes:
+  - \usepackage{booktabs}
+  - \usepackage{longtable}
+  - \usepackage{array}
+  - \usepackage{pdflscape}
+  - \usepackage{float}
+  - \usepackage{caption}
+  - \usepackage{multirow}
+  - \usepackage{makecell}
+  - \usepackage{xcolor}
+  - \renewcommand{\thetable}{S\arabic{table}}
+  - \renewcommand{\thefigure}{S\arabic{figure}}
+  - \captionsetup{font=small, labelfont=bf}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  results = "asis"
+)
+
+options(kableExtra.latex.load_packages = FALSE)
+
+library(dplyr)
+library(tidyr)
+library(knitr)
+library(kableExtra)
+
+supp_path <- paste0(
+  "C:/Users/Leonie.Hagitte/Desktop/gh/SEMi/",
+  "future_build/results/supplementary"
+)
+
+# Load supplementary tables
+
+table_S1_display <- readRDS(
+  file.path(supp_path, "Table_S1_display.rds")
+)
+
+table_S2_display <- read.csv(
+  file.path(supp_path, "Table_S2_display.csv"),
+  check.names = FALSE
+)
+
+table_S3_display <- read.csv(
+  file.path(supp_path, "Table_S3_display.csv"),
+  check.names = FALSE
+)
+
+table_S4_display <- readRDS(
+  file.path(supp_path, "Table_S4_display.rds")
+)
+
+table_S5_display <- readRDS(
+  file.path(supp_path, "Table_S5_display.rds")
+)
+
+table_S6_display <- readRDS(
+  file.path(supp_path, "Table_S6_display.rds")
+)
+
+# Verify table dimensions
+
+stopifnot(
+  nrow(table_S1_display) == 8,
+  nrow(table_S2_display) == 508,
+  nrow(table_S3_display) == 1524,
+  nrow(table_S4_display) == 8,
+  nrow(table_S5_display) == 14,
+  nrow(table_S6_display) == 66
+)
+
+options(knitr.kable.NA = "--")
+```
+
+# Overview of supplementary material
+
+The supplementary material provides detailed simulation results
+and parameter estimates for the empirical application.
+
+```{r supplementary-overview}
+tibble(
+  Table = paste0("S", 1:6),
+  Content = c(
+    "Rejection rates under complete measurement invariance",
+    "Condition-specific metric and scalar rejection rates",
+    "Condition-specific sequential classification probabilities",
+    "Computational runtime and estimation failures",
+    "Candidate-variable robustness and multiple-testing benchmark",
+    "Baseline CFA parameter estimates"
+  )
+) %>%
+  kable(
+    format = "latex",
+    booktabs = TRUE,
+    align = c("l", "l")
+  ) %>%
+  column_spec(2, width = "12cm")
+```
+
+Tables S2 and S3 are additionally provided as electronic
+supplementary files in CSV format to facilitate further
+inspection and analysis of the condition-specific results.
+
+\clearpage
+
+# Supplementary simulation results
+
+```{r table-S1}
+table_S1_display %>%
+  kable(
+    format = "latex",
+    booktabs = TRUE,
+    align = c("r", "l", "r", "r", "r"),
+    col.names = c(
+      "N",
+      "Level",
+      "Linear MNLFA",
+      "Quadratic MNLFA",
+      "SEM tree"
+    ),
+    caption = paste(
+      "Metric and scalar rejection rates under complete",
+      "measurement invariance by sample size and analysis method."
+    )
+  ) %>%
+  kable_styling(
+    latex_options = "hold_position",
+    font_size = 10
+  )
+```
+
+*Note.* Entries represent rejection proportions, with Monte Carlo
+standard errors in parentheses. Each condition comprised 100
+evaluable replications per analysis method. The nominal
+significance level was $\alpha = .05$. Metric and scalar rejection
+rates were evaluated separately, irrespective of the outcome of
+the other invariance test.
+
+\clearpage
+
+\begin{landscape}
+
+```{r table-S2}
+table_S2_pdf <- table_S2_display %>%
+  mutate(
+    population_model = gsub(
+      "_", "\\\\_", population_model
+    ),
+    condition_type = recode(
+      condition_type,
+      Confirmatory = "C",
+      Exploratory = "E"
+    )
+  )
+
+table_S2_pdf %>%
+  kable(
+    format = "latex",
+    booktabs = TRUE,
+    longtable = TRUE,
+    align = c(
+      "l", "r", "l", "r", "r", "c",
+      rep("r", 6)
+    ),
+    col.names = c(
+      "Model",
+      "$N$",
+      "Moderator",
+      "$\\delta_\\lambda$",
+      "$\\delta_\\nu$",
+      "Type",
+      "MNLFA",
+      "MNLFAQ",
+      "Tree",
+      "MNLFA",
+      "MNLFAQ",
+      "Tree"
+    ),
+    escape = FALSE,
+    caption = paste(
+      "Condition-specific metric and scalar rejection rates",
+      "across population models, sample sizes, moderator",
+      "functional forms, and moderation effect magnitudes."
+    ),
+    linesep = ""
+  ) %>%
+  add_header_above(
+    c(
+      "Simulation condition" = 6,
+      "Metric noninvariance" = 3,
+      "Scalar noninvariance" = 3
+    )
+  ) %>%
+  kable_styling(
+    latex_options = "repeat_header",
+    font_size = 7,
+    full_width = FALSE,
+    repeat_header_text = "(continued)"
+  )
+```
+
+\end{landscape}
+
+*Note.* Entries represent rejection proportions with Monte Carlo
+standard errors in parentheses. Each condition comprised 100
+attempted replications per analysis method. Rejection rates were
+calculated based on evaluable replications. Moderation effect
+magnitudes of zero indicate the absence of moderation at the
+respective measurement level. C = confirmatory condition;
+E = exploratory condition; MNLFA = linear moderated nonlinear
+factor analysis; MNLFAQ = quadratic moderated nonlinear factor
+analysis; Tree = structural equation model tree.
+
+The complete results are additionally provided as separate
+electronic supplementary files:
+
+- `Table_S2_numeric.csv`: Numerical results for all 508 simulation
+  conditions, three analysis methods, and two measurement
+  invariance levels (3,048 rows).
+- `Table_S2_display.csv`: Formatted rejection rates with Monte Carlo
+  standard errors in parentheses for all 508 simulation conditions.
+
+\clearpage
+
+\begin{landscape}
+
+```{r table-S3}
+table_S3_pdf <- table_S3_display %>%
+  mutate(
+    population_model = gsub(
+      "_", "\\\\_", population_model
+    ),
+    condition_type = recode(
+      condition_type,
+      Confirmatory = "C",
+      Exploratory = "E"
+    ),
+    method = recode(
+      method,
+      "Linear MNLFA" = "MNLFA",
+      "Quadratic MNLFA" = "MNLFAQ",
+      "SEM tree" = "Tree"
+    ),
+    truth_class = recode(
+      truth_class,
+      "No MNI" = "None",
+      "Metric only" = "M",
+      "Scalar only" = "S",
+      "Metric + scalar" = "M+S"
+    )
+  )
+
+table_S3_pdf %>%
+  kable(
+    format = "latex",
+    booktabs = TRUE,
+    longtable = TRUE,
+    align = c(
+      "l", "r", "l", "r", "r",
+      "c", "l", "c", "r",
+      rep("r", 4)
+    ),
+    col.names = c(
+      "Model",
+      "$N$",
+      "Moderator",
+      "$\\delta_\\lambda$",
+      "$\\delta_\\nu$",
+      "Type",
+      "Method",
+      "Truth",
+      "$n$",
+      "Metric",
+      "Scalar",
+      "Retained",
+      "Correct"
+    ),
+    escape = FALSE,
+    caption = paste(
+      "Condition-specific sequential classification",
+      "probabilities across population models, sample sizes,",
+      "moderator functional forms, and moderation effect magnitudes."
+    ),
+    linesep = ""
+  ) %>%
+  add_header_above(
+    c(
+      "Simulation condition" = 6,
+      " " = 3,
+      "Sequential classification probabilities" = 4
+    )
+  ) %>%
+  kable_styling(
+    latex_options = "repeat_header",
+    font_size = 7,
+    full_width = FALSE,
+    repeat_header_text = "(continued)"
+  )
+```
+
+\end{landscape}
+
+*Note.* Entries represent probabilities with Monte Carlo standard
+errors in parentheses. Final classification probabilities were
+calculated based on replications with an evaluable sequential
+decision ($n$). When both metric and scalar noninvariance were
+present, rejection at the metric stage constituted a correct
+sequential decision. Metric = rejection at the metric stage;
+Scalar = rejection at the scalar stage after retaining metric
+invariance; Retained = retention of both metric and scalar
+invariance; Correct = correct sequential classification.
+C = confirmatory condition; E = exploratory condition.
+Truth classes: None = no measurement noninvariance;
+M = metric noninvariance only; S = scalar noninvariance only;
+M+S = both metric and scalar noninvariance.
+MNLFA = linear moderated nonlinear factor analysis;
+MNLFAQ = quadratic moderated nonlinear factor analysis;
+Tree = structural equation model tree.
+
+The complete results are additionally provided as separate
+electronic supplementary files:
+
+- `Table_S3_numeric.csv`: Numerical results for all 508 simulation
+  conditions and three analysis methods (1,524 rows), including
+  stage-specific rejection probabilities, final sequential
+  classification probabilities, Monte Carlo standard errors,
+  and replication counts.
+- `Table_S3_display.csv`: Formatted sequential classification
+  probabilities and classification accuracy with Monte Carlo
+  standard errors in parentheses.
+
+Conditional scalar rejection probabilities in the numerical
+supplementary file are undefined when no replication reached
+the scalar testing stage.
+
+\clearpage
+
+```{r table-S4}
+table_S4_display %>%
+  kable(
+    format = "latex",
+    booktabs = TRUE,
+    align = c("l", "r", "r", "r"),
+    caption = paste(
+      "Computational runtime and estimation failures",
+      "by analysis method across all simulation conditions."
+    )
+  ) %>%
+  kable_styling(
+    latex_options = "hold_position",
+    font_size = 10
+  )
+```
+
+*Note.* Results are aggregated across confirmatory and exploratory
+simulation conditions. Runtime is reported in seconds and includes
+all attempted replications with available runtime information,
+including failed replications. A replication was classified as
+failed when at least one of the two measurement invariance tests
+was not evaluable. Failure rates are expressed as percentages
+of attempted replications.
+
+\clearpage
+
+```{r table-S5}
+table_S5_display %>%
+  select(Statistic, Value) %>%
+  kable(
+    format = "latex",
+    booktabs = TRUE,
+    align = c("l", "r"),
+    caption = paste(
+      "Candidate-variable robustness of SEM trees",
+      "and analytical multiple-testing benchmark for MNLFA."
+    )
+  ) %>%
+  pack_rows(
+    "Panel A. Empirical SEM-tree results",
+    1, 9
+  ) %>%
+  pack_rows(
+    "Panel B. Analytical multiple-testing benchmark",
+    10, 14
+  ) %>%
+  column_spec(1, width = "12cm") %>%
+  kable_styling(
+    latex_options = "hold_position",
+    font_size = 10
+  )
+```
+
+*Note.* Panel A presents empirical results across 1,000 simulation
+replications with one true moderator and ten noise predictors.
+Panel B presents analytical family-wise error probabilities
+assuming ten independent tests of true null hypotheses.
+The analytical probabilities do not represent empirically
+observed MNLFA rejection rates.
+
+\clearpage
+
+# Supplementary empirical results
+
+```{r table-S6}
+table_S6_display %>%
+  select(-Panel) %>%
+  kable(
+    format = "latex",
+    booktabs = TRUE,
+    longtable = TRUE,
+    align = c("l", "r", "r", "r"),
+    caption = paste(
+      "Parameter estimates of the baseline four-factor",
+      "confirmatory factor analysis of the CASP-12."
+    ),
+    linesep = ""
+  ) %>%
+  pack_rows(
+    "Panel A. Factor loadings",
+    1, 12
+  ) %>%
+  pack_rows(
+    "Panel B. Latent factor correlations",
+    13, 18
+  ) %>%
+  pack_rows(
+    "Panel C. Item thresholds",
+    19, 54
+  ) %>%
+  pack_rows(
+    "Panel D. Residual variances",
+    55, 66
+  ) %>%
+  kable_styling(
+    latex_options = "repeat_header",
+    font_size = 10,
+    full_width = FALSE,
+    repeat_header_text = "(continued)"
+  )
+```
+
+*Note.* The model was estimated using weighted least squares with
+mean and variance adjustment (WLSMV) with the delta parameterization
+and ordered categorical indicators ($N = 65{,}215$).
+Latent factor variances and item scaling parameters were fixed
+to one, whereas latent means and item intercepts were fixed to
+zero for identification. Residual variances were derived from
+the model parameters. Dashes indicate that standard errors and
+confidence intervals are not reported for derived parameters.
+SE = standard error; CI = confidence interval.
