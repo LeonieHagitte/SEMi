@@ -568,10 +568,9 @@ SEM trees therefore approximated the resulting parameter heterogeneity through r
 In contrast, linear and quadratic MNLFA modeled parameter heterogeneity using prespecified moderator transformations $g(M)=M$ and $g(M)=2M^2-1$, respectively, which did not necessarily correspond to the true data-generating transformation $h(M)$. 
 Neither MNLFA specification matched the true functional form under sigmoid moderation.
 
-Candidate-variable selection was examined separately in a robustness analysis. 
-In this condition, the true raw moderator $M_1$ was supplemented with ten independent irrelevant predictors, each generated independently from a uniform distribution on $(-1,1)$. 
-The robustness analysis was restricted to the all-item metric-MNI condition with linear moderation, $N=500$, $\delta_\lambda=.20$, and $\delta_\nu=.50$. 
-It therefore evaluated whether the SEM tree could select the informative moderator when irrelevant candidate partitioning variables were also available.
+In a separate robustness analysis, we examined whether the SEM tree could identify the true moderator $M_1$ among 11 candidate partitioning variables. The candidates were $M_1$ on its original scale and ten irrelevant predictors generated independently from a uniform distribution on $(-1,1)$.
+The analysis was restricted to the all-item metric-MNI condition with linear moderation, $N=500$, $\delta_\lambda=.20$, and $\delta_\nu=.50$. 
+It evaluated whether the SEM tree could select the informative moderator when irrelevant candidate partitioning variables were present.
 
 ## Evaluation criteria
 
@@ -855,7 +854,7 @@ multiplicity_pct <- function(variable) {
 }
 ```
 
-In the candidate-variable robustness analysis (`r format(robustness_summary$n, big.mark = ",")` replications), metric noninvariance was detected in `r robustness_pct("metric_rejection_rate")`% of replications, and the true moderator was identified in `r robustness_pct("successful_moderator_identification_rate")`%. 
+Across `r format(robustness_summary$n, big.mark = ",")` replications of the candidate-variable robustness analysis, the SEM tree detected metric noninvariance in `r robustness_pct("metric_rejection_rate")`% of replications, and the true moderator was selected in `r robustness_pct("successful_moderator_identification_rate")`%. 
 The true moderator alone was selected in `r robustness_pct("true_only_selected_rate")`% of replications, whereas the true moderator and at least one noise predictor were jointly selected in `r robustness_pct("true_and_noise_selected_rate")`%. 
 Noise predictors were selected without the true moderator in `r robustness_pct("noise_without_true_rate")`% of replications. 
 Overall, at least one noise predictor was selected in `r robustness_pct("any_noise_selected_rate")`% of replications.
@@ -864,6 +863,8 @@ For comparison, the potential consequences of testing multiple candidate moderat
 Under the assumption of `r mnlfa_multiplicity$k` independent tests of true null hypotheses, each conducted at a nominal significance level of `r sprintf("%.2f", mnlfa_multiplicity$alpha)`, the probability of at least one false rejection is `r multiplicity_pct("fwer_independent")`%. 
 Applying a Bonferroni correction reduces the individual significance threshold to `r sprintf("%.3f", mnlfa_multiplicity$alpha_bonferroni)` and the corresponding family-wise error probability under independence to `r multiplicity_pct("fwer_independent_bonferroni")`%, at the cost of reduced statistical power to detect true moderation effects.
 These theoretical probabilities illustrate the potential effects of multiple testing but do not represent empirically observed MNLFA error rates.
+
+
 
 # Illustrative Application: Quality of Life (CASP-12)
 
@@ -878,7 +879,7 @@ Gender  and cultural region were dummy-coded with with _male_ as reference categ
 Both analyses used the first item of each factor (C1, A1, P1, S1) as anchors, with loadings fixed to 1 and intercepts and moderation effects fixed to 0, so that MNI was tested for the remaining eight items conditional on anchor invariance. 
 In the MNLFA, factor loadings, item intercepts, and residual variances for all eight non-anchor items were allowed to vary as functions of the three covariates. In both the metric and scalar models, latent means were also allowed to depend on these covariates, enabling the model to distinguish covariate-related differences in the latent constructs from differential item functioning (DIF) reflected in item intercepts. The latent covariance matrix was freely estimated but constrained to remain constant across covariate values.
 The SEM-tree analyses estimated separate loading- and intercept-focused trees on the same eight non-anchor items, with age, gender, and cultural region supplied jointly as candidate partitioning variables and the anchor items excluded from the focal parameters. As in the simulation, score-based tests used $\alpha = .05$ with Bonferroni adjustment and a maximum depth of three, but with a minimum node size of 100. 
-A SEM forest [@Brandmaier2016] was additionally estimated to obtain partial dependence plots approximating the functional form of moderator-related parameter variation.
+A SEM forest [@Brandmaier2016] was additionally estimated to obtain partial dependence plots (PDPs) approximating the functional form of moderator-related parameter variation.
 
 CASP-12 responses outside the valid range of 1--4 were coded as missing, as were invalid negative age values. 
 Participants were excluded if they had missing information on age, gender, or cultural region. 
@@ -1437,6 +1438,8 @@ Its performance could thus depend on the extent to which nonlinearity is express
 Additionally, it is likely that additional statistical information cannot compensate for a moderator function that inadequately represents the underlying relationship. 
 As SEM trees showed consistently high power across linear, quadratic, and sigmoid forms, their performance seems to depend less strongly on correctly anticipating the functional form of MNI. 
 This advantage could be particularly relevant in applications in which theory identifies plausible sources of measurement heterogeneity but provides limited guidance regarding the shape of their association with measurement parameters. 
+Note that the true and false rejection rates depend on specific choices of how the methods adjust for multiple testing. 
+We examined two settings for SEM trees. In one, the tree had a single candidate partitioning variable. In the other, it had multiple candidates and used a Bonferroni correction for multiple testing. As the number of candidates increases, the correction makes it harder to detect genuine effects. Depending on the relative costs of false positives and missed effects, researchers may opt for a less stringent correction, accepting a higher Type I error rate in exchange for greater statistical power.
 
 The empirical application complemented these simulation findings. 
 Both MNLFA and SEM trees provided evidence against metric and scalar MI of the CASP-12 in the ninth waves SHARE data and pointed to age and cultural background as relevant sources of measurement heterogeneity, whereas gender-related differences were comparatively limited. 
