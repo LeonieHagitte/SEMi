@@ -6,6 +6,9 @@ The moderated nonlinear factor analysis (MNLFA) approach allows for simultaneous
 SEM trees and forests (Brandmaier et al., 2013; Brandmaier et al., 2016) could provide a viable alternative to exploring DIF in latent factor models.
 SEM trees allow for non-linear DIF effects and provide a way to systematically search for important covariates (and their interactions).
 In this project, we design a simulation study to investigate the conditions under which each of the two methods returns favorable results.
+
+Find the manuscript here:[https://github.com/LeonieHagitte/SEMi/blob/main/texts/semi_manuscript.pdf]
+Find the supplementary material here: [https://github.com/LeonieHagitte/SEMi/blob/main/texts/Supplementary_guide.pdf]
    
 ## Simulation 
 Find the simulation in the "future_build" folder.
