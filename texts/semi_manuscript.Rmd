@@ -66,7 +66,7 @@ Yet conventional approaches to testing MI assume that measurement heterogeneity 
 While appropriate when group boundaries are theoretically meaningful, this assumption is often at odds with the continuous nature of important sources of measurement heterogeneity, such as age, and their relationship to measurement parameters is rarely known in advance.
 Conventional approaches represent heterogeneity through predefined groups, e.g., sex, treatment arm, or age group, across which measurement parameters are constrained and compared. 
 This works well when group boundaries are theoretically meaningful, but many of the most important candidate sources of measurement heterogeneity, such as age, are continuous, and their relationship to measurement parameters is rarely known in advance. 
-<!-- Forcing a continuous variable into discrete categories requires often arbitrary cutoffs and can obscure exactly where and how measurement breaks down; assuming a particular functional form instead risks the opposite error, misrepresenting heterogeneity that does not follow that form. -- > this doubles nearly exactly with a part later -->
+
 This leaves researchers facing a dilemma: how can measurement heterogeneity across a continuous covariate be detected and characterized without committing to a specific functional form in advance or relying on an arbitrary cutoffs? 
 Two recent approaches, moderated nonlinear factor analysis (MNLFA) and Structural Equation Model trees (SEM trees), offer ways to incorporate continuous covariate into tests of measurement invariance, and it is their comparative strengths and limitations that this paper investigates.
 
@@ -635,11 +635,11 @@ Across 152,400 method-specific simulation runs, 42 (0.028%) did not yield evalua
 This occurred in 8 of 50,800 MNLFA runs (0.016%) and 34 of 50,800 MNLFAQ runs (0.067%); all 50,800 SEM tree runs yielded evaluable test results.    
 Rejection rates were calculated based on the number of available replications within each condition, with all conditions comprising 100 attempted replications.
 
-Mean runtime was `r runtime_value("MNLFA", "mean_sec")` seconds (*SD* = `r runtime_value("MNLFA", "sd_sec")`) for linear MNLFA, `r runtime_value("MNLFAQ", "mean_sec")` seconds (*SD* = `r runtime_value("MNLFAQ", "sd_sec")`) for quadratic MNLFA, and `r runtime_value("SEMTREE", "mean_sec", 2)` seconds (*SD* = `r runtime_value("SEMTREE", "sd_sec", 2)`) for SEM trees. Additional runtime statistics are reported in Supplementary Table X. <!-- add table plus reference to supp-->
+Mean runtime was `r runtime_value("MNLFA", "mean_sec")` seconds (*SD* = `r runtime_value("MNLFA", "sd_sec")`) for linear MNLFA, `r runtime_value("MNLFAQ", "mean_sec")` seconds (*SD* = `r runtime_value("MNLFAQ", "sd_sec")`) for quadratic MNLFA, and `r runtime_value("SEMTREE", "mean_sec", 2)` seconds (*SD* = `r runtime_value("SEMTREE", "sd_sec", 2)`) for SEM trees. Additional runtime statistics are reported in supplementary Table S4. 
 
-Under complete MI (Model L0I0), rejection rates were generally close to the nominal \(\alpha=.05\) level. 
+Under complete MI (Model L0I0), rejection rates were generally close to the nominal \(\alpha=.05\) level (Table S1 in the supplementary materials). 
 This pattern was observed across the three methods and was comparatively stable across the examined sample sizes and moderator functional forms. 
-Complete condition-specific rejection rates, including Monte Carlo standard errors, are reported in Supplementary Table S1. <!-- ref -->
+Complete condition-specific rejection rates, including Monte Carlo standard errors, are reported in supplementary Table S2. 
 
 \clearpage
 \begin{landscape}
@@ -672,9 +672,9 @@ Power generally increased with sample size, particularly for SEM trees, which of
 However, increasing sample size did not compensate for functional-form mismatch in MNLFA. 
 The linear specification remained weak under quadratic MNI even at larger sample sizes, whereas the quadratic specification remained weak under linear and sigmoid MNI. 
 Beyond functional form and sample size, power also varied across MNI configurations. 
-SEM tree metric power was consistently high across most population models but was comparatively lower for Model 1.32, in which loading and intercept noninvariance were induced by different moderators. <!-- ref suppl material -->
+SEM tree metric power was consistently high across most population models but was comparatively lower for Model 1.32, in which loading and intercept noninvariance were induced by different moderators (See also supplementary Table S3). 
 The patterns shown in Figure \ref{fig:fig2} represent selected population models and explicitly defined effect-size conditions. <!-- ref -done-->
-The complete results across population models, sample sizes, moderator forms, and confirmatory and exploratory effect magnitudes are reported in Supplementary Table S2. <!-- ref suppl material -->
+The complete results across population models, sample sizes, moderator forms, and confirmatory and exploratory effect magnitudes are reported in supplementary Tables S2 and S3. 
 Thus, although SEM trees were generally robust across functional forms, their performance also depended on the specific configuration of MNI. 
 
 Rejection behavior differed when invariance held at the level being tested but was violated at another measurement level. 
@@ -746,8 +746,8 @@ Figure \ref{fig:fig3} contrasts correct metric rejection under complete invarian
 Whereas rejection rates under complete invariance were generally near the nominal level, intercept heterogeneity could produce substantially elevated metric rejection rates. 
 This indicates cross-level sensitivity rather than complete-null Type I error and high sensitivity of the SEM tree metric test was accompanied by reduced specificity for the level of noninvariance when scalar MNI was present. 
 The elevated metric rejection rates in the presence of scalar MNI also varied with sample size and number of moderated intercepts. 
-In several conditions, particularly for SEM trees, metric rejection increased as sample size increased, potentially indicating that cross-level sensitivity became more pronounced with increasing statistical information. <!-- ref suppl material -->
-In contrast, scalar rejection rates when intercepts were invariant remained generally close to the nominal level across methods and functional forms, indicating considerably less cross-level rejection of scalar tests in the presence of loading MNI <!-- ref suppl material -->
+In several conditions, particularly for SEM trees, metric rejection increased as sample size increased, potentially indicating that cross-level sensitivity became more pronounced with increasing statistical information (vgl. supplementary Table S3). 
+In contrast, scalar rejection rates when intercepts were invariant remained generally close to the nominal level across methods and functional forms, indicating considerably less cross-level rejection of scalar tests in the presence of loading MNI (vgl. supplementary Table S3). 
 
 ```{r sequential-numbers, include=FALSE}
 library(dplyr)
@@ -830,7 +830,7 @@ At $N = 1,000$ ($\delta_\lambda = 0.2$, $\delta_\nu = 1.0$), linear MNLFA procee
 The corresponding proportions were `r reach_pct("MNLFA quadratic", "Linear")`, `r reach_pct("MNLFA quadratic", "Quadratic")`, and `r reach_pct("MNLFA quadratic", "Sigmoid")` for quadratic MNLFA and `r reach_pct("SEM Tree", "Linear")`, `r reach_pct("SEM Tree", "Quadratic")`, and `r reach_pct("SEM Tree", "Sigmoid")` for SEM trees.
 Thus, in several conditions, a substantial proportion of replications had already been incorrectly classified as exhibiting metric noninvariance, preventing the scalar test from being reached. 
 This distinction is essential when comparing level-specific power with the performance of the complete sequential procedure. 
-Complete condition-specific probabilities of metric classification, scalar classification, retained invariance, and correct final classification are provided in Supplementary Table S3. <!-- ref suppl material --> 
+Complete condition-specific probabilities of metric classification, scalar classification, retained invariance, and correct final classification are provided in supplementary Table S3.  
 
 ```{r load-robustness-results, include=FALSE}
 robustness_summary <- readRDS(
@@ -862,7 +862,8 @@ Overall, at least one noise predictor was selected in `r robustness_pct("any_noi
 For comparison, the potential consequences of testing multiple candidate moderators in MNLFA were examined analytically. 
 Under the assumption of `r mnlfa_multiplicity$k` independent tests of true null hypotheses, each conducted at a nominal significance level of `r sprintf("%.2f", mnlfa_multiplicity$alpha)`, the probability of at least one false rejection is `r multiplicity_pct("fwer_independent")`%. 
 Applying a Bonferroni correction reduces the individual significance threshold to `r sprintf("%.3f", mnlfa_multiplicity$alpha_bonferroni)` and the corresponding family-wise error probability under independence to `r multiplicity_pct("fwer_independent_bonferroni")`%, at the cost of reduced statistical power to detect true moderation effects.
-These theoretical probabilities illustrate the potential effects of multiple testing but do not represent empirically observed MNLFA error rates.
+These theoretical probabilities illustrate the potential effects of multiple testing but do not represent empirically observed MNLFA error rates. 
+The results of the robustness analyses can also be seen in supplementary Table S5.
 
 
 
@@ -921,7 +922,7 @@ First, we performed a CFA, using Weighted Least Squares Mean and Variance (WLSMV
 The simple CFA model for CASP-12 ($X^2$ = `r fmt(cfa_stats["chisq"], 2)`; $df$ = `r cfa_stats["df"]`) <!--21508.260; *df* = 48)--> showed acceptable fit indices with CFI = `r fmt(cfa_stats["cfi"], 2)`, TLI = `r fmt(cfa_stats["tli"], 2)`, RMSEA = `r fmt(cfa_stats["rmsea"], 3)` [`r fmt(cfa_stats["rmsea.ci.lower"], 3)`–`r fmt(cfa_stats["rmsea.ci.upper"], 3)`], and SRMR = `r fmt(cfa_stats["srmr"], 2)`. 
 Here, for model identification, latent factor variances were fixed to one, allowing all factor loadings to be freely estimated.
 The loadings onto the items were generally high only the factor *Autonomy* showed lower loadings onto its items A1 ($\lambda_{A1}$ = `r fmt(cfa_loadings$est.std[cfa_loadings$op == "=~" & cfa_loadings$rhs == "A1"], 2)`), A2 ($\lambda_{A2}$ = `r fmt(cfa_loadings$est.std[cfa_loadings$op == "=~" & cfa_loadings$rhs == "A2"], 2)`), and A3 ($\lambda_{A3}$ = `r fmt(cfa_loadings$est.std[cfa_loadings$op == "=~" & cfa_loadings$rhs == "A3"], 2)`). 
-Full results can be found in the Appendix table <!-- X TODO-->. 
+Full results can be found in the supplementasy Table S6. 
 
 ### MNLFA 
 
@@ -1093,7 +1094,7 @@ cat("\\end{table}\n")
 Thus, scalar invariance was also not supported. 
 Overall, the model comparisons indicated that both factor loadings and item intercepts varied as a function of the included moderators. 
 
-Inspection of the moderation coefficients suggested that loading non-invariance was particularly associated with cultural cluster and age, whereas gender-related differences were comparatively small (table \ref{tab:mnlfa-coefficients}). <!-- Ref -done--> <!-- unsure if tables here LH: Yes, table here or a graph visualizing the loading differences?-->
+Inspection of the moderation coefficients suggested that loading non-invariance was particularly associated with cultural cluster and age, whereas gender-related differences were comparatively small (table \ref{tab:mnlfa-coefficients}). 
 
 ```{r mnlfa-coefficient-table, echo=FALSE, results='asis', message=FALSE, warning=FALSE}
 library(dplyr)
@@ -1163,8 +1164,7 @@ cat("\\end{table}\n")
 Relative to the Western European reference group, the largest positive loading-moderation coefficients for Southern Europe were observed for A3 ($\hat\beta_{Southern}$ = `r fmt_beta(get_beta("Loading", "Southern", "A3"))`) and C3 ($\hat\beta_{Southern}$ = `r fmt_beta(get_beta("Loading", "Southern", "C3"))`)), indicating higher unstandardized factor loadings for these items in Southern Europe. 
 Similarly, the largest coefficients for Eastern Europe were observed for A3 ($\hat\beta_{Eastern}$ = `r fmt_beta(get_beta("Loading", "Eastern", "A3"))`) and A2 ($\hat\beta_{Eastern}$ = `r fmt_beta(get_beta("Loading", "Eastern", "A2"))`). 
 These estimates indicate differences in the strength of the unstandardized relationships between the respective latent factors and items across cultural clusters. 
-<!--AB->LH: Can you translate this to an interpretable scale? Say explicitly that this means that Western Europe has the lowest loading strength or something..)
-Age-related loading moderation was smaller in magnitude, with the largest coefficients observed for A3 $(\hat\beta=-.098)$ and A2 $(\hat\beta=-.084)$. <!--AB->LH: can you translate the betas to an interpretable scale? Can you say what it means? Is this that with every year the loading decreases by almost 0.1? Isn't this quite a lot?--> 
+
 Age-related loading moderation was smaller in magnitude. 
 The largest coefficients were observed for A3 ($\hat\beta_{Age}$ = `r fmt_beta(get_beta("Loading", "Age", "A3"))`) and A2 ($\hat\beta_{Age}$ = `r fmt_beta(get_beta("Loading", "Age", "A2"))`). 
 Because age was standardized ($SD = 9.74$ years), these coefficients ( see table \ref{tab:mnlfa-coefficients}) represent changes in the unstandardized factor loadings per one-standard-deviation increase in age, rather than per year. 
@@ -1439,7 +1439,11 @@ Additionally, it is likely that additional statistical information cannot compen
 As SEM trees showed consistently high power across linear, quadratic, and sigmoid forms, their performance seems to depend less strongly on correctly anticipating the functional form of MNI. 
 This advantage could be particularly relevant in applications in which theory identifies plausible sources of measurement heterogeneity but provides limited guidance regarding the shape of their association with measurement parameters. 
 Note that the true and false rejection rates depend on specific choices of how the methods adjust for multiple testing. 
-We examined two settings for SEM trees. In one, the tree had a single candidate partitioning variable. In the other, it had multiple candidates and used a Bonferroni correction for multiple testing. As the number of candidates increases, the correction makes it harder to detect genuine effects. Depending on the relative costs of false positives and missed effects, researchers may opt for a less stringent correction, accepting a higher Type I error rate in exchange for greater statistical power.
+We examined two settings for SEM trees. 
+In one, the tree had a single candidate partitioning variable. 
+In the other, it had multiple candidates and used a Bonferroni correction for multiple testing. 
+As the number of candidates increases, the correction makes it harder to detect genuine effects. 
+Depending on the relative costs of false positives and missed effects, researchers may opt for a less stringent correction, accepting a higher Type I error rate in exchange for greater statistical power.
 
 The empirical application complemented these simulation findings. 
 Both MNLFA and SEM trees provided evidence against metric and scalar MI of the CASP-12 in the ninth waves SHARE data and pointed to age and cultural background as relevant sources of measurement heterogeneity, whereas gender-related differences were comparatively limited. 
@@ -1598,10 +1602,6 @@ Importantly, the present study analyzed SHARE wave 9, whereas @BonnevilleRoussy2
 Differences between the findings may therefore reflect variation in sample composition or measurement properties across waves, as well as methodological differences. 
 Although MNLFA and SEM trees yielded broadly convergent substantive conclusions in the present application, they characterized the underlying heterogeneity differently. 
 Replication across SHARE waves and independent samples would help establish the stability of the identified moderators, age partitions, and item-level parameter differences.
-
-<!--
-Something on multiple testing and alpha error inflation
--->
 
 Taken together, our findings show that both SEM trees and MNLFA are well suited for investigating measurement invariance when moderators are continuous or numerous, and that they serve different purposes. 
 SEM trees are particularly attractive for exploratory work: in larger samples, they reliably detect nonlinear moderation without a prespecified functional form, and they can uncover conditional combinations of moderators, such as the age-by-culture patterns found in the CASP-12 data. 
