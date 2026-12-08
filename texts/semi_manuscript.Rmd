@@ -21,9 +21,9 @@ documentclass: apa7
 classoption:
   - man
   - floatsintext
-
+ 
 header-includes:
-  - \affiliation{$^{1}$Goethe University Frankfurt\\ $^{2}$Max Planck Institute for Human Development{,} Berlin{,} Germany\\ $^{3}$MSB Medical School Berlin{,} Berlin{,} Germany\\ $^{4}$Max Planck UCL Centre for Computational Psychiatry and Ageing Research{,} Berlin{,} Germany}
+  - \affiliation{$^{1}$MSB Medical School Berlin{,} Berlin{,} Germany\\$^{2}$Max Planck Institute for Human Development{,} Berlin{,} Germany\\ $^{3}$Goethe University Frankfurt{,} Frankfurt{,} Germany\\ $^{4}$Max Planck UCL Centre for Computational Psychiatry and Ageing Research{,} Berlin{,} Germany}
   - |
     \authornote{
     Leonie Hagitte: \url{https://orcid.org/0000-0001-6850-6970} 
