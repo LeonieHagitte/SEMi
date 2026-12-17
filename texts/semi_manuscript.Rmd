@@ -20,7 +20,6 @@ output:
 documentclass: apa7
 classoption:
   - man
-  - floatsintext
  
 header-includes:
   - \affiliation{$^{1}$MSB Medical School Berlin - Hochschule für Gesundheit und Medizin{,} Berlin{,} Germany\\$^{2}$Max Planck Institute for Human Development{,} Berlin{,} Germany\\ $^{3}$Goethe University Frankfurt{,} Frankfurt{,} Germany\\ $^{4}$Max Planck UCL Centre for Computational Psychiatry and Ageing Research{,} Berlin{,} Germany}
@@ -264,7 +263,7 @@ Consequently, any nonlinearity in parameter variation arose exclusively through 
 
 ### Functional forms of moderation
 
-Four moderator functions were considered (see Figure \ref{fig:plot} for an illustration):
+Four moderator functions were considered (see Figure S1 for an illustration):
 
 1. **Linear:**
    $$
@@ -293,94 +292,7 @@ This transformation captures symmetric nonlinear moderation as a function of dis
    $$
 This represents a baseline condition, in which there is no informative moderation. 
 
-<!--These functions were selected to represent qualitatively different forms of heterogeneity. 
-The first three functions represented structured forms of moderation, whereas the null condition represented the absence of systematic moderation. -->
-All moderator transformations were bounded to the interval $(-1,1)$, implying identical maximum parameter deviations for a given moderation coefficient, but not necessarily the same variance.
-Consequently, identical values of the moderation coefficient imply identical maximum parameter deviations but not necessarily identical average parameter variation.
-
-```{r load-figureplot, include=FALSE}
-theme_pub <- function(base_size = 11) {
-  theme_minimal(base_size = base_size) +
-    theme(
-      legend.position = "bottom",
-      panel.grid.minor = element_blank(),
-      panel.grid.major.x = element_blank(),
-      panel.grid.major.y = element_blank(),
-      panel.spacing = unit(.9, "lines"),
-      panel.border = element_rect(color = "grey80", fill = NA, linewidth = .35),
-      strip.background = element_blank(),
-      strip.text = element_text(face = "bold", size = 10),
-      axis.text = element_text(color = "grey25"),
-      axis.text.x = element_text(angle = 30, hjust = 1, vjust = 1),
-      axis.title = element_text(face = "bold", color = "grey15")
-    )
-}
-```
-
-```{r functions-figure1,echo=FALSE,message=FALSE,warning=FALSE,fig.cap="Note. The figure illustrates the linear (solid line), quadratic (long-dashed line), and sigmoidal (short-dashed curve) moderator functions considered in the simulation study. The horizontal dotted line represents the absence of a moderator effect. The functions are shown over the moderator range from $-1$ to $1$, with $h(M)$ representing the moderator effect on a measurement parameter.\\label{fig:plot}",fig.align="center",fig.width=6,fig.height=4,out.width="75%"}
-
-library(ggplot2)
-library(dplyr)
-library(tidyr)
-
-M <- seq(-1, 1, length.out = 500)
-k <- 10
-
-df_h <- tibble(
-  M = M,
-  Linear = M,
-  Quadratic = 2 * M^2 - 1,
-  Sigmoid = -1 + 2 / (1 + exp(-k * M)),
-  Noise = 0
-) |>
-  pivot_longer(
-    cols = -M,
-    names_to = "Function",
-    values_to = "hM"
-  )
-
-fig_plot <- ggplot(
-  df_h,
-  aes(
-    x = M,
-    y = hM,
-    colour = Function,
-    linetype = Function
-  )
-) +
-  geom_line(linewidth = 0.8) +
-  scale_colour_manual(
-    values = c(
-      "linear" = "#343231",
-      "quadratic" = "#343231",
-      "sigmoid" = "#343231"
-    )
-  ) +
-  labs(
-    x = "Moderator M",
-    y = "h(M)",
-    colour = NULL,
-    linetype = NULL
-  ) +
-  theme_pub() +
-  theme(
-    panel.grid = element_blank(),
-    panel.border = element_blank(),
-    axis.line = element_line(
-      linewidth = .3,
-      colour = "#343231"
-    ),
-    legend.position = "none",
-    plot.margin = margin(
-      t = 15,
-      r = 15,
-      b = 15,
-      l = 15
-    )
-  )
-
-fig_plot
-```
+All moderator transformations were bounded to the interval $(-1,1)$, ensuring comparable maximum parameter deviations for a given moderation coefficient, but not necessarily equivalent average parameter variation. The moderation functions are illustrated in Figure S1 in the supplementary material.
 
 ## Simulation design
 
@@ -996,9 +908,9 @@ gender_intercept <- gender_summary %>%
 ```
 
 <!--The unrestricted model provided the best relative fit (-2LL = `r fmt(unrestricted$minus2LL,0)`, AIC = `r fmt(unrestricted$AIC,0)`, BIC = `r fmt(unrestricted$BIC,0)`). --> 
-Constraining loading-moderation effects to zero resulted in a significant reduction in model fit relative to the unrestricted model $\Delta\chi^2$(`r metric_test$df`) = `r fmt(metric_test$Chisq,2)`, p`r fmt_p(metric_test$p)`, accompanied by increases in AIC = `r fmt(metric$AIC,0)` and BIC = `r fmt(metric$BIC,0)`. 
+Constraining loading-moderation effects to zero resulted in a significant reduction in model fit relative to the unrestricted model $\Delta\chi^2$(`r metric_test$df`) = `r fmt(metric_test$Chisq,2)`, p`r fmt_p(metric_test$p)`<!--, accompanied by increases in AIC = `r fmt(metric$AIC,0)` and BIC = `r fmt(metric$BIC,0)`-->. 
 Thus, metric invariance was not supported. 
-Subsequently constraining intercept-moderation effects to zero resulted in a further significant reduction in fit $\Delta\chi^2$(`r scalar_test$df`) = `r fmt(scalar_test$Chisq,2)`, p`r fmt_p(scalar_test$p)`, with AIC = `r fmt(scalar$AIC,0)` and BIC = `r fmt(scalar$BIC,0)`(see Table \ref{tab:mnlfa-fit}). <!-- Ref done-->
+Subsequently constraining intercept-moderation effects to zero resulted in a further significant reduction in fit $\Delta\chi^2$(`r scalar_test$df`) = `r fmt(scalar_test$Chisq,2)`, p`r fmt_p(scalar_test$p)`<!--, with AIC = `r fmt(scalar$AIC,0)` and BIC = `r fmt(scalar$BIC,0)`(see Table \ref{tab:mnlfa-fit})-->.
 
 ```{r mnlfa-model-comparison-table, echo=FALSE, results='asis', message=FALSE, warning=FALSE}
 library(dplyr)
@@ -1161,26 +1073,17 @@ cat("\\end{threeparttable}\n")
 cat("\\end{table}\n")
 ```
 
-Relative to the Western European reference group, the largest positive loading-moderation coefficients for Southern Europe were observed for A3 ($\hat\beta_{Southern}$ = `r fmt_beta(get_beta("Loading", "Southern", "A3"))`) and C3 ($\hat\beta_{Southern}$ = `r fmt_beta(get_beta("Loading", "Southern", "C3"))`)), indicating higher unstandardized factor loadings for these items in Southern Europe. 
-Similarly, the largest coefficients for Eastern Europe were observed for A3 ($\hat\beta_{Eastern}$ = `r fmt_beta(get_beta("Loading", "Eastern", "A3"))`) and A2 ($\hat\beta_{Eastern}$ = `r fmt_beta(get_beta("Loading", "Eastern", "A2"))`). 
-These estimates indicate differences in the strength of the unstandardized relationships between the respective latent factors and items across cultural clusters. 
+Relative to Western Europe, the largest positive loading-moderation coefficients were observed for A3 ($\hat\beta_{Southern}$ = `r fmt_beta(get_beta("Loading", "Southern", "A3"))`) and C3 ($\hat\beta_{Southern}$ = `r fmt_beta(get_beta("Loading", "Southern", "C3"))`) in Southern Europe, and A3 ($\hat\beta_{Eastern}$ = `r fmt_beta(get_beta("Loading", "Eastern", "A3"))`) and A2 ($\hat\beta_{Eastern}$ = `r fmt_beta(get_beta("Loading", "Eastern", "A2"))`) in Eastern Europe, indicating stronger item–factor relationships. 
+Age-related loading moderation was smaller, with the largest absolute coefficients for A3 ($\hat\beta_{Age}$ = `r fmt_beta(get_beta("Loading", "Age", "A3"))`) and A2 ($\hat\beta_{Age}$ = `r fmt_beta(get_beta("Loading", "Age", "A2"))`).  
+Given age standardization ($SD = 9.74$ years), these coefficients correspond to decreases in unstandardized factor loadings of approximately .010 and .009 units per additional year, respectively, indicating weaker associations with Autonomy at older ages. 
+Gender-related coefficients ranged from `r fmt_beta(gender_loading$min_beta)` to `r fmt_beta(gender_loading$max_beta)`. 
 
-Age-related loading moderation was smaller in magnitude. 
-The largest coefficients were observed for A3 ($\hat\beta_{Age}$ = `r fmt_beta(get_beta("Loading", "Age", "A3"))`) and A2 ($\hat\beta_{Age}$ = `r fmt_beta(get_beta("Loading", "Age", "A2"))`). 
-Because age was standardized ($SD = 9.74$ years), these coefficients ( see table \ref{tab:mnlfa-coefficients}) represent changes in the unstandardized factor loadings per one-standard-deviation increase in age, rather than per year. 
-Expressed on the original age scale, the loadings decreased by approximately .010 and .009 units per additional year of age for A3 and A2, respectively, assuming linear moderation and holding the other moderators constant.
-Thus, the association between the Autonomy factor and these items became weaker with increasing age. 
-Gender-related loading-moderation coefficients ranged from `r fmt_beta(gender_loading$min_beta)` to `r fmt_beta(gender_loading$max_beta)`, indicating that the direction and magnitude of gender-related differences in factor loadings varied across items.
+Intercept-moderation coefficients were generally larger in absolute magnitude than loading-moderation coefficients. 
+The largest negative coefficients were observed for A3 and A2 in Southern Europe ($\hat\beta_{Southern}$ = `r fmt_beta(get_beta("Intercept", "Southern", "A3"))` and `r fmt_beta(get_beta("Intercept", "Southern", "A2"))`, respectively), followed by Eastern Europe ($\hat\beta_{Eastern}$ = `r fmt_beta(get_beta("Intercept", "Eastern", "A3"))` and `r fmt_beta(get_beta("Intercept", "Eastern", "A2"))`), indicating lower item intercepts relative to Western Europe. 
+Age-related intercept moderation for A3 ($\hat\beta_{Age}$ = `r fmt_beta(get_beta("Intercept", "Age", "A3"))`) and A2 ($\hat\beta_{Age}$ = `r fmt_beta(get_beta("Intercept", "Age", "A2"))`) corresponded to increases of approximately .064 and .052 intercept units per additional year, respectively. 
+Nordic membership was associated with higher intercepts for P3 ($\hat\beta_{Nordic}$ = `r fmt_beta(get_beta("Intercept", "Nordic", "P3"))`) and P2 ($\hat\beta_{Nordic}$ = `r fmt_beta(get_beta("Intercept", "Nordic", "P2"))`). Gender-related intercept-moderation coefficients ranged from `r fmt_beta(gender_intercept$min_beta)` to `r fmt_beta(gender_intercept$max_beta)`. 
+All moderation effects are conditional on the remaining covariates (see Table \ref{tab:mnlfa-coefficients}).
 
-Intercept-moderation coefficients showed larger absolute values than loading-moderation coefficients.
-The largest coefficients were observed for Southern Europe, particularly for A3 ($\hat\beta_{Southern}$ = `r fmt_beta(get_beta("Intercept", "Southern", "A3"))`) and A2 ($\hat\beta_{Southern}$ = `r fmt_beta(get_beta("Intercept", "Southern", "A2"))`), followed by Eastern Europe for A3 ($\hat\beta_{Eastern}$ = `r fmt_beta(get_beta("Intercept", "Eastern", "A3"))`) and A2 ($\hat\beta_{Eastern}$ = `r fmt_beta(get_beta("Intercept", "Eastern", "A2"))`)). 
-These negative coefficients indicate lower model-implied item intercepts relative to Western Europe, conditional on the latent factor and the remaining moderators. 
-<!--For example, the intercept of A3 was estimated to be $1.569$ units lower in Southern Europe than in Western Europe at equivalent latent factor levels. -->
-
-Age was also associated with intercept moderation for A3 ($\hat\beta_{Age}$ = `r fmt_beta(get_beta("Intercept", "Age", "A3"))`) and A2 ($\hat\beta_{Age}$ = `r fmt_beta(get_beta("Intercept", "Age", "A2"))`), corresponding to increases of approximately .064 and .052 intercept units per additional year of age, respectively. 
-These positive coefficients indicate that, at the same level of Autonomy, the expected item responses increased with age, conditional on the other moderators. 
-Nordic membership was associated with positive intercept differences for the Pleasure items P3 ($\hat\beta_{Nordic}$ = `r fmt_beta(get_beta("Intercept", "Nordic", "P3"))`) and P2 ($\hat\beta_{Nordic}$ = `r fmt_beta(get_beta("Intercept", "Nordic", "P2"))`), indicating higher intercepts relative to Western Europe. 
-Gender-related intercept-moderation coefficients ranged from `r fmt_beta(gender_intercept$min_beta)` to `r fmt_beta(gender_intercept$max_beta)`, indicating variation in item intercepts between women and men after accounting for the latent factors and other moderators. 
 
 ### SEM trees 
 
@@ -1338,7 +1241,7 @@ metric_age_right <- age_mean + metric_age_right_z * age_sd
 
 ``` 
 
-The baseline four-factor model used for the SEM tree analyses converged successfully ($N$ = `r fmt(baseline_N, 0)`, `r baseline_npar` free parameters, (-2LL) = `r fmt(baseline_minus2LL, 0)`, AIC = `r fmt(baseline_AIC, 0)`, BIC = `r fmt(baseline_BIC, 0)`). <!--65{,}215$, 42 free parameters, $-2LL=1{,}801{,}399, AIC =1{,}801{,}483, BIC =1{,}801{,}864$). -->
+The baseline four-factor model used for the SEM tree analyses converged successfully ($N$ = `r fmt(baseline_N, 0)`, `r baseline_npar` free parameters, (-2LL) = `r fmt(baseline_minus2LL, 0)`<!--, AIC = `r fmt(baseline_AIC, 0)`, BIC = `r fmt(baseline_BIC, 0)`)-->. <!--65{,}215$, 42 free parameters, $-2LL=1{,}801{,}399, AIC =1{,}801{,}483, BIC =1{,}801{,}864$). -->
 The score-guided SEM tree analyses also indicated parameter heterogeneity at both the metric and scalar levels ($p_{metric}$ = `r fmt_p(metric_p)` and $p_{scalar}$ = `r fmt_p(scalar_p)`, respectively; see Figures \ref{fig:metric-tree} \&\ref{fig:scalar-tree}). 
 
 For metric invariance, cultural cluster was selected as the first partitioning variable by the trees, "`r paste(metric_split_groups, collapse = " and ")`" separating Western and Nordic countries from Southern and Eastern countries ($LR$ = `r fmt(metric_LR, 2)`; $df$ = `r metric_df`). <!--5988.70; df=8)$--> 
@@ -1444,42 +1347,29 @@ In the other, it had multiple candidates and used a Bonferroni correction for mu
 As the number of candidates increases, the correction makes it harder to detect genuine effects. 
 Depending on the relative costs of false positives and missed effects, researchers may opt for a less stringent correction, accepting a higher Type I error rate in exchange for greater statistical power.-->
 
-The empirical application complemented these simulation findings. 
-Both MNLFA and SEM trees provided evidence against metric and scalar MI of the CASP-12 in the ninth waves SHARE data and pointed to age and cultural background as relevant sources of measurement heterogeneity, whereas gender-related differences were comparatively limited. 
-The two approaches differed, however, in how this heterogeneity was represented. 
-Where MNLFA quantified moderator-specific changes in individual loadings and intercepts, SEM trees instead identified subgroups defined by combinations of cultural cluster and data-driven age cutoffs. 
-Cultural cluster provided the first partition for loading instability, whereas age provided the first partition for intercept instability, with subsequent splits revealing conditional combinations of age and cultural background. 
-The empirical findings should also be considered in relation to @BonnevilleRoussy2024, whose analysis of the CASP-12 provided the substantive motivation for the present application. 
-Their results for earlier waves of the SHARE data supported the four-factor structure of the CASP-12 and indicated full gender invariance, largely age-invariant measurement, and partial scalar invariance across European cultural groups. 
-Our results also support the general model structure, exhibiting satisfactory model fit, with generally high factor loadings. 
-Regarding the MI analyses, both methods provided little evidence of gender-related measurement heterogeneity, aligning with the findings from @BonnevilleRoussy2024. 
-Second, both pointed to cultural differences in the measurement of the CASP-12, suggesting that cultural background represents a more relevant source of MNI than gender.
+The empirical application complemented the simulation findings. 
+Both MNLFA and SEM trees provided evidence against metric and scalar MI of the CASP-12 in SHARE Wave 9, identifying age and cultural background as relevant sources of measurement heterogeneity, whereas gender-related differences were comparatively limited. 
+The methods provided complementary characterizations of this heterogeneity: MNLFA quantified moderator-specific changes in individual loadings and intercepts, whereas SEM trees identified subgroups defined by cultural clusters and data-driven age cutoffs. 
+Cultural cluster was selected as the first partitioning variable for loading instability and age for intercept instability, with subsequent splits revealing conditional combinations of both moderators.
 
-To explore potential functional forms of moderation in factor loadings, using SEM tree based approaches, we estimated a SEM forest with age, gender, and cultural cluster as candidate moderators. 
-The forest was specified to focus on the eight freely estimated factor loadings of the four-factor measurement model. 
-Permutation variable importance was used to explore the relative predictive relevance of the candidate moderators. 
-The PDPs were subsequently calculated for age as an example case to examine potential nonlinear patterns in the model-predicted factor loadings. 
-In particular, the limited number of trees may affect the stability of the estimated relationships, while the tree-based estimation procedure can produce discontinuities that do not necessarily reflect substantive thresholds. 
-Furthermore, PDPs average model predictions across the distribution of the remaining predictors and may therefore involve poorly supported predictor combinations when moderators are correlated. 
-Nonetheless, the PDPs provide some exploratory insights into potential age-related differences in the measurement of CASP-12. 
-Most notably, the predicted loadings of both Pleasure indicators decreased with age, with the most pronounced changes occurring between the mid-60s and early 70s. 
-This pattern may suggest that the aspects of pleasure captured by these indicators become less strongly associated with the underlying construct at older ages. 
-For the domain _Self-Realization_, the predicted loadings were comparatively stable across most of the age range, although both indicators showed an increase at more advanced ages. 
-This could indicate that the relationship between these indicators and the underlying dimension of self-realization becomes somewhat stronger in later life. 
-The patterns for Autonomy were more heterogeneous, while the loading of one indicator remained relatively stable, the other decreased considerably with age. 
-This may suggest that particular aspects of autonomy change in their relevance for representing the latent construct, rather than the dimension as a whole being affected uniformly. 
-In contrast, the loadings of both Control indicators remained largely stable across age, suggesting comparatively consistent measurement relationships for this dimension. 
-<!--Taken together, these exploratory findings indicate that potential age-related measurement non-invariance may be concentrated in particular dimensions and indicators, rather than reflecting a general change in the measurement structure of quality of life across age.-->
+Using earlier SHARE waves, @BonnevilleRoussy2024 supported the four-factor structure of the CASP-12 and found full gender invariance, largely age-invariant measurement, and partial scalar invariance across European cultural groups. 
+Our findings similarly supported the general factor structure and indicated comparatively limited gender-related heterogeneity alongside more pronounced cultural differences. 
+In contrast, both methods identified age-related measurement heterogeneity in the present data.
 
-@BonnevilleRoussy2024 examined age invariance across four predefined age groups: younger than 60, 60–69, 70–79, and 80 years and older. 
-Whereas they found cross-sectional age invariance for 11 of the 12 CASP-12 items, both MNLFA and SEM trees identified age-related parameter heterogeneity in the present data. 
-<!--MNLFA modeled age continuously, while SEM trees identified data-driven thresholds at which heterogeneity was most pronounced. 
-Several age-based splits were identified, some of which were close to the predefined age-group boundaries used in the previous study. 
-Overall, the findings suggest that age-related measurement heterogeneity may be present across different age ranges. -->
-MNLFA identified significant age-related differences in both factor loadings and intercepts, with particularly pronounced coefficients for A2 ("Wie oft haben Sie das Gefühl, keinen Einfluss darauf zu haben, was mit Ihnen geschieht?") and A3 ("Wie oft denken Sie, dass fehlendes Geld Sie davon abhält, die Dinge zu tun, die Sie tun möchten?"). 
-The findings also showed some item-level convergence with @BonnevilleRoussy2024, who identified age-related MNI in an Autonomy item ("Do the things you want to do."; A1). 
-Similarly, the present MNLFA results showed comparatively pronounced age-related moderation for Autonomy items A2 and A3 (item A1 was used for identification). 
-Although this suggests that Autonomy warrants particular attention, age-related heterogeneity was not confined to this dimension. 
+To explore potential nonlinear moderation of factor loadings, we estimated a SEM forest focusing on the eight freely estimated loadings, with age, gender, and cultural cluster as candidate moderators. 
+Permutation variable importance was used to assess their relative predictive relevance, and PDPs were calculated for age to approximate the functional forms of moderation. 
+These patterns warrant cautious interpretation: the limited number of trees may affect estimation stability, tree-based discontinuities do not necessarily reflect substantive thresholds, and PDPs may involve poorly supported predictor combinations when moderators are correlated.
+
+Nonetheless, the PDPs suggested domain-specific patterns of age-related measurement heterogeneity. 
+Both Pleasure loadings decreased with age, particularly between the mid-60s and early 70s, whereas Self-Realization loadings remained comparatively stable before increasing at more advanced ages. 
+Autonomy showed heterogeneous patterns, with one loading remaining relatively stable and the other decreasing considerably, suggesting item-specific rather than uniform moderation within this domain. 
+Both Control loadings remained largely stable across age. 
+
+@BonnevilleRoussy2024 examined age invariance across four predefined age groups (younger than 60, 60–69, 70–79, and 80 years and older), finding cross-sectional age invariance for 11 of the 12 CASP-12 items. 
+In contrast, both MNLFA and SEM trees identified age-related parameter heterogeneity in the present data. 
+MNLFA revealed significant moderation of both factor loadings and intercepts, particularly for Autonomy items A2 and A3.^[A2 ("Wie oft haben Sie das Gefühl, keinen Einfluss darauf zu haben, was mit Ihnen geschieht?"); A3 ("Wie oft denken Sie, dass fehlendes Geld Sie davon abhält, die Dinge zu tun, die Sie tun möchten?").] 
+This finding partially converges with @BonnevilleRoussy2024, who identified age-related MNI for Autonomy item A1, which served as an anchor item in the present analyses. 
+Although these findings suggest that Autonomy warrants particular attention, age-related heterogeneity was not confined to this domain.
 
 ## Different Approaches to Characterizing Measurement Noninvariance  
 
@@ -1541,39 +1431,24 @@ perf_sequential_all %>%
 
 ## Relation to CFA Trees 
 
-The SEM-tree analyses used in the present study are closely related to CFA trees [@Goretzko2026] and represent a particular specification of the broader SEM-tree framework rather than a distinct method. 
-Both embed a prespecified confirmatory factor model within model-based recursive partitioning. 
-In the present study, metric and scalar MNI were investigated using score-based instability tests focused on factor loadings and item intercepts, respectively, while other free parameters were not globally fixed across the tree. 
-By contrast, the intercept-focused CFA-tree approach described by @Goretzko2026 fix nonfocal parameters to estimates from a single-group CFA, thereby more explicitly isolating intercept instability tests. 
+The SEM-tree analyses used in the present study are closely related to CFA trees [@Goretzko2026], representing different specifications of the same model-based recursive partitioning framework. 
+Whereas the present study used score-based instability tests focused on loadings or intercepts without globally fixing nonfocal parameters, the intercept-focused CFA-tree approach described by @Goretzko2026 fixes nonfocal parameters to single-group CFA estimates.
 
-This distinction is relevant to the present findings. 
-Despite focusing the metric instability test on loadings, intercept-only MNI produced elevated metric rejection rates in several conditions. 
-Thus, restricting the focal parameters did not ensure that the test responded exclusively to loading heterogeneity. 
-More strongly constraining nonfocal parameters, as in the CFA-tree approach, might improve parameter-level attribution, although the present simulation did not examine whether this would reduce cross-level sensitivity or introduce other forms of misspecification. 
+This distinction is relevant given the elevated metric rejection rates under intercept-only MNI observed in the present study, demonstrating that parameter-focused instability tests do not necessarily isolate heterogeneity in the corresponding parameter class. 
+Stronger constraints might improve parameter-level attribution. 
+Future research could therefore investigate a sequential MI procedure in which metric invariance is initially tested using a more constrained CFA-tree specification, followed by scalar testing with selected constraints relaxed. 
+However, fixing genuinely noninvariant nonfocal parameters may introduce misspecification and potentially induce similar cross-level effects. 
+Neither strategy therefore guarantees unambiguous attribution of detected instability.
 
-A potential direction for future research could be to investigate a sequential MI procedure in which parameter constraints are progressively relaxed. 
-Rather than beginning with a loading-focused SEM tree in which nonfocal parameters remain freely estimated, metric invariance could initially be evaluated using a more strongly constrained CFA-tree specification, as described by @Goretzko2026. 
-By fixing nonfocal parameters, this approach would aim to isolate loading instability and reduce the possibility that heterogeneity in other model parameters influences the metric test. 
-If metric invariance is retained, subsequent scalar testing could relax selected constraints while evaluating instability in item intercepts. 
-Such a strategy would reverse the popular constraint structure examined in the present study, moving from a more restricted metric analysis toward a more flexible scalar analysis. 
-<!--Whether stronger constraints improve the localization of MNI however remains to be seen. 
-The present findings demonstrate that cross-level sensitivity can arise even when nonfocal parameters remain freely estimated, indicating that parameter-focused instability tests do not necessarily isolate heterogeneity in the corresponding parameter class. -->
-Conversely, fixing nonfocal parameters may introduce misspecification when those parameters are genuinely noninvariant, potentially producing similar cross-level effects. 
-Thus, neither strategy guarantees that detected instability can be attributed exclusively to the focal parameters.  
-An additional consideration is the identification of latent means. 
-Because observed subgroup differences can arise from latent mean differences, intercept noninvariance, or both, their attribution depends on the constraints imposed on the model. 
-As discussed by @Goretzko2026, fixing latent means may cause genuine differences in the latent construct to appear as intercept instability, whereas constraining intercepts while allowing latent means to vary may produce the opposite attribution. 
-Consequently, stronger parameter constraints cannot automatically be assumed to yield more accurate identification of MNI. 
-Future research should examine how alternative constraint and identification strategies affect both cross-level sensitivity and the distinction between measurement noninvariance and substantive latent mean differences. 
+Latent mean identification poses an additional challenge. 
+As discussed by @Goretzko2026, fixing latent means may cause substantive latent mean differences to manifest as intercept instability, whereas constraining intercepts while allowing latent means to vary may produce the opposite attribution. 
+Future research should examine how alternative constraint and identification strategies affect cross-level sensitivity and the distinction between MNI and substantive latent mean differences.
 
-These findings also support the integration of tree-based procedures into broader MI assessment workflows rather than their use as standalone methods. 
-Tree-based approaches are particularly useful when potential moderators, nonlinearities, interactions, or cutoffs are not known in advance, whereas MNLFA is advantageous when moderator effects can be theoretically specified and parameter-level estimates are of substantive interest. 
-Rather than viewing these methods as competing alternatives, @Goretzko2026 recommends integrating tree-based procedures into established MI assessment workflows, such as those discussed by @Somaraju2022, alongside approaches such as MGCFA or MNLFA. 
-Trees can identify previously unspecified sources and patterns of heterogeneity, which can subsequently be examined using explicitly parameterized measurement models. 
-Such complementary analyses are particularly valuable given the cross-level sensitivity observed in the present study, which cautions against interpreting tree-based instability as unambiguous evidence of a specific level of MNI. 
-Furthermore the exploratory PDPs in this study suggest that they could also complement a tree based approach to MI-testing by approximating the functional form of the moderation. 
-However, one should try to grow a stable forest, as to not overestimate results from a computationally constrained SEM forest, like in this study. 
-The resulting patterns should then be interpreted as preliminary indications of moderation patterns rather than definitive estimates of the underlying functional forms. 
+These considerations support integrating tree-based procedures into broader MI assessment workflows [@Goretzko2026; @Somaraju2022]. 
+Trees can identify previously unspecified moderators, nonlinearities, interactions, and cutoffs, which can subsequently be investigated using explicitly parameterized models such as MGCFA or MNLFA. 
+Such complementary analyses are particularly valuable given the observed cross-level sensitivity. 
+SEM forests and PDPs may further inform the specification of moderation functions, provided that sufficiently stable forests are estimated. 
+As illustrated by the computationally constrained forest in the present study, these patterns should be interpreted as preliminary indications rather than definitive estimates of the underlying functional forms.
  
 <!--Regularization offers a further extension to the presented approaches and can be particularly useful for complex measurement models or when many potential sources of MNI are under consideration.
 Within exploratory factor analyses, regularization can be used to obtain sparse and interpretable loading structures without relying on conventional factor rotation [@Goretzko2025], whereas within MNLFA, regularization has been applied to moderation parameters to identify measurement bias across multiple categorical and continuous background characteristics [@Bauer2020; @Belzak2024]. 

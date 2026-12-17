@@ -90,13 +90,15 @@ options(knitr.kable.NA = "--")
 
 # Overview of supplementary material
 
-The supplementary material provides detailed simulation results
-and parameter estimates for the empirical application.
+The supplementary material provides an illustration of the
+moderation functions, detailed simulation results, and
+parameter estimates for the empirical application.
 
 ```{r supplementary-overview}
 tibble(
   Table = paste0("S", 1:6),
   Content = c(
+    "Moderation functions considered in the simulation study",
     "Rejection rates under complete measurement invariance",
     "Condition-specific metric and scalar rejection rates",
     "Condition-specific sequential classification probabilities",
@@ -117,6 +119,92 @@ Tables S2 and S3 are additionally provided as electronic
 supplementary files in CSV format to facilitate further
 inspection and analysis of the condition-specific results.
 
+\clearpage
+
+
+```{r load-figureplot, include=FALSE}
+theme_pub <- function(base_size = 11) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      legend.position = "bottom",
+      panel.grid.minor = element_blank(),
+      panel.grid.major.x = element_blank(),
+      panel.grid.major.y = element_blank(),
+      panel.spacing = unit(.9, "lines"),
+      panel.border = element_rect(color = "grey80", fill = NA, linewidth = .35),
+      strip.background = element_blank(),
+      strip.text = element_text(face = "bold", size = 10),
+      axis.text = element_text(color = "grey25"),
+      axis.text.x = element_text(angle = 30, hjust = 1, vjust = 1),
+      axis.title = element_text(face = "bold", color = "grey15")
+    )
+}
+```
+
+```{r functions-figure1,echo=FALSE,message=FALSE,warning=FALSE,fig.cap="Note. The figure illustrates the linear (solid line), quadratic (long-dashed line), and sigmoidal (short-dashed curve) moderator functions considered in the simulation study. The horizontal dotted line represents the absence of a moderator effect. The functions are shown over the moderator range from $-1$ to $1$, with $h(M)$ representing the moderator effect on a measurement parameter.\\label{fig:plot}",fig.align="center",fig.width=6,fig.height=4,out.width="75%"}
+
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+
+M <- seq(-1, 1, length.out = 500)
+k <- 10
+
+df_h <- tibble(
+  M = M,
+  Linear = M,
+  Quadratic = 2 * M^2 - 1,
+  Sigmoid = -1 + 2 / (1 + exp(-k * M)),
+  Noise = 0
+) |>
+  pivot_longer(
+    cols = -M,
+    names_to = "Function",
+    values_to = "hM"
+  )
+
+fig_plot <- ggplot(
+  df_h,
+  aes(
+    x = M,
+    y = hM,
+    colour = Function,
+    linetype = Function
+  )
+) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(
+    values = c(
+      "linear" = "#343231",
+      "quadratic" = "#343231",
+      "sigmoid" = "#343231"
+    )
+  ) +
+  labs(
+    x = "Moderator M",
+    y = "h(M)",
+    colour = NULL,
+    linetype = NULL
+  ) +
+  theme_pub() +
+  theme(
+    panel.grid = element_blank(),
+    panel.border = element_blank(),
+    axis.line = element_line(
+      linewidth = .3,
+      colour = "#343231"
+    ),
+    legend.position = "none",
+    plot.margin = margin(
+      t = 15,
+      r = 15,
+      b = 15,
+      l = 15
+    )
+  )
+
+fig_plot
+```
 \clearpage
 
 # Supplementary simulation results
