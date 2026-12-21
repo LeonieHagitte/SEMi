@@ -104,7 +104,8 @@ tibble(
     "Condition-specific sequential classification probabilities",
     "Computational runtime and estimation failures",
     "Candidate-variable robustness and multiple-testing benchmark",
-    "Baseline CFA parameter estimates"
+    "Baseline CFA parameter estimates",
+    "MNLFA Model Comparison"
   )
 ) %>%
   kable(
@@ -551,3 +552,162 @@ zero for identification. Residual variances were derived from
 the model parameters. Dashes indicate that standard errors and
 confidence intervals are not reported for derived parameters.
 SE = standard error; CI = confidence interval.
+
+
+```{r load-mnlfa-results, include=FALSE}
+library(dplyr)
+
+mnlfa_results <- readRDS(
+  "C:/Users/Leonie.Hagitte/Desktop/gh/SEMi/future_build/results/mnlfa_results.rds"
+)
+
+fit <- mnlfa_results$fit
+lrt <- mnlfa_results$lrt
+coef <- mnlfa_results$coefficients
+
+# Extract model fit
+unrestricted <- fit %>%
+  filter(Model == "Unrestricted")
+
+metric <- fit %>%
+  filter(Model == "Metric")
+
+scalar <- fit %>%
+  filter(Model == "Scalar")
+
+# Extract likelihood-ratio tests
+metric_test <- lrt %>%
+  filter(Test == "Metric invariance")
+
+scalar_test <- lrt %>%
+  filter(Test == "Scalar invariance")
+
+# Helper function to retrieve coefficients
+get_beta <- function(type, moderator, item) {
+
+  result <- coef %>%
+    filter(
+      .data$type == .env$type,
+      .data$moderator == .env$moderator,
+      .data$item == .env$item
+    )
+
+  if (nrow(result) != 1) {
+    stop("Coefficient not found or not unique.")
+  }
+
+  result$estimate
+}
+
+# Age standard deviation from your analysis
+age_sd <- 9.737268
+
+# Gender summaries
+gender_summary <- coef %>%
+  filter(moderator == "Female") %>%
+  group_by(type) %>%
+  summarise(
+    min_beta = min(estimate),
+    max_beta = max(estimate),
+    max_abs_beta = max(abs(estimate)),
+    .groups = "drop"
+  )
+
+gender_loading <- gender_summary %>%
+  filter(type == "Loading")
+
+gender_intercept <- gender_summary %>%
+  filter(type == "Intercept")
+
+```
+
+```{r mnlfa-model-comparison-table, echo=FALSE, results='asis', message=FALSE, warning=FALSE}
+library(dplyr)
+library(knitr)
+
+# Construct model-comparison table
+mnlfa_fit_table <- fit %>%
+  filter(Model %in% c("Unrestricted", "Metric", "Scalar")) %>%
+  mutate(
+    Model = factor(
+      Model,
+      levels = c("Unrestricted", "Metric", "Scalar")
+    )
+  ) %>%
+  arrange(Model) %>%
+  mutate(
+    `-2LL` = sprintf("%.1f", minus2LL),
+    AIC = sprintf("%.1f", AIC),
+    BIC = sprintf("%.1f", BIC)
+  ) %>%
+  select(Model, `-2LL`, AIC, BIC)
+
+# Add likelihood-ratio statistics
+lrt_table <- lrt %>%
+  filter(Test %in% c("Metric invariance", "Scalar invariance")) %>%
+  mutate(
+    Model = if_else(
+      Test == "Metric invariance",
+      "Metric",
+      "Scalar"
+    ),
+    `Delta chi-square` = sprintf("%.2f", Chisq),
+    `Delta df` = as.character(df),
+    p = case_when(
+      is.na(p) ~ "--",
+      p < .001 ~ "< .001",
+      TRUE ~ sprintf("%.3f", p)
+    )
+  ) %>%
+  select(Model, `Delta chi-square`, `Delta df`, p)
+
+mnlfa_fit_table <- mnlfa_fit_table %>%
+  mutate(Model = as.character(Model)) %>%
+  left_join(lrt_table, by = "Model") %>%
+  mutate(
+    across(
+      c(`Delta chi-square`, `Delta df`, p),
+      ~ coalesce(.x, "--")
+    )
+  )
+
+# LaTeX table with APA-style note
+cat("\\begin{table}[htbp]\n")
+cat("\\centering\n")
+cat("\\begin{threeparttable}\n")
+cat("\\caption{MNLFA Model Fit and Measurement Invariance Tests}\n\\label{tab:mnlfa-fit}")
+
+table_latex <- knitr::kable(
+  mnlfa_fit_table,
+  format = "latex",
+  booktabs = TRUE,
+  escape = FALSE,
+  align = c("l", rep("r", 6)),
+  col.names = c(
+    "Model",
+    "$-2LL$",
+    "AIC",
+    "BIC",
+    "$\\Delta\\chi^2$",
+    "$\\Delta df$",
+    "$p$"
+  )
+)
+
+cat(as.character(table_latex), sep = "\n")
+
+cat("\n\\begin{tablenotes}[flushleft]\n")
+cat("\\footnotesize\n")
+cat("\\item \\textit{Note.} ")
+cat("MNLFA = moderated nonlinear factor analysis; ")
+cat("$-2LL$ = negative twice the log-likelihood; ")
+cat("AIC = Akaike information criterion; ")
+cat("BIC = Bayesian information criterion. ")
+cat("Likelihood-ratio tests compare the metric model with the unrestricted model ")
+cat("and the scalar model with the metric model, respectively. ")
+cat("Dashes indicate statistics not applicable to the unrestricted model.\n")
+cat("\\end{tablenotes}\n")
+cat("\n\\vspace{0.4em}\n")
+cat("\\end{threeparttable}\n")
+cat("\\end{table}\n")
+```
