@@ -160,23 +160,99 @@ Age offers a natural comparison case: MGCFA requires discretizing it into groups
 
 ## Method 
 
-<!--To compare MNLFA and SEM trees under conditions where the true relationship between a continuous covariate and measurement parameters is known, -->We conducted a Monte Carlo simulation study. 
-Data were generated from a single-factor measurement model in which factor loadings and/or item intercepts depended on a continuous moderator through one of several functional forms (linear, quadratic, sigmoidal, or none). 
-We systematically varied the functional form of moderation, the parameter class affected (loadings, intercepts, or both), the magnitude of moderation, sample size, and analysis method. 
-For each simulation condition, datasets were independently generated for the three analysis methods: linear MNLFA, quadratic MNLFA, and SEM trees. 
-Here, linear MNLFA refers to an MNLFA specification including a linear moderator term, whereas quadratic MNLFA includes a squared moderator term, allowing for quadratic relationships between the moderator and measurement parameters.
-Consequently, method performance was compared at the simulation-condition level rather than through paired replication-level comparisons. 
-<!--This design allowed us to evaluate, under controlled conditions, whether each method detected MNI, how detection depended on the correspondence between the true and assumed functional forms, and whether each method correctly identified MNI at the metric or scalar level. -->
+<!--To compare MNLFA and SEM trees under conditions where the true relationship between a continuous covariate and measurement parameters is known, -->We conducted a Monte Carlo simulation study, to compare the performance of MNLFA and SEM trees in detecting metric and scalar MNI under known forms of continuos moderation.
 
-### Model Specification
+### Simulation design
 
+Table \ref{tab:simulation_design} summarizes the primary simulation design, including the nine population models and the manipulated factors. 
+<!--The simulation design comprised 508 distinct conditions.
+Each condition was evaluated using linear MNLFA, quadratic MNLFA, and SEM trees across 100 replications each.--> 
+Inspection of the primary results indicated that several conditions yielded near-ceiling detection rates, limiting differentiation between methods at the preregistered effect sizes. 
+Thus, we added exploratory analyses to examine smaller moderation effect sizes $(\delta_\lambda=.10, \delta_\nu=.25)$. 
+Across the primary and exploratory analyses, the simulation comprised 508 distinct data-generating conditions, each evaluated using linear MNLFA, quadratic MNLFA, and SEM trees with 100 replications per method. 
+Datasets were generated independently for each analysis method; consequently, performance was compared at the simulation-condition rather than the paired replication level. 
+
+```{r simulation_design, echo=FALSE, results='asis'}
+simulation_design <- data.frame(
+  Factor = c(
+    "Population model",
+    "Functional form of moderation",
+    "Loading moderation magnitude",
+    "Intercept moderation magnitude",
+    "Sample size",
+    "Indicator reliability",
+    "Baseline factor loading",
+    "Baseline item intercept",
+    "Analysis method"
+  ),
+  Levels = c(
+    "L0I0, LAI0, L0IA, LAIA, L2I0, L0I2, L2I2, LAI0\\_2MInt, LAIA\\_2MSep",
+    "Linear, quadratic, sigmoid, null/no moderation",
+    "$\\delta_\\lambda \\in \\{0.20, 0.30\\}$",
+    "$\\delta_\\nu \\in \\{0.50, 1.00\\}$",
+    "$N \\in \\{300, 500, 700, 1000\\}$",
+    "$\\rho = .75$",
+    "$\\lambda = .70$",
+    "$\\nu = 1$",
+    "Linear MNLFA, quadratic MNLFA, SEM tree"
+  )
+)
+
+cat("\\begin{table}[ht]\n")
+cat("\\centering\n")
+cat("\\begin{threeparttable}\n")
+
+cat("\\caption{Overview of the simulation design.\\label{tab:simulation_design}}\n")
+
+
+cat(
+  knitr::kable(
+    simulation_design,
+    format = "latex",
+    booktabs = TRUE,
+    escape = FALSE,
+    align = c("l", "p{8cm}"),
+    caption = NULL
+  )
+)
+
+
+cat("\n\\begin{tablenotes}[flushleft]\n")
+cat("\\footnotesize\n")
+
+cat("\\item \\textit{Note.} ")
+cat("Population-model codes: L = loading; I = intercept; ")
+cat("0 = no moderation; 2 = moderation of items 1--2; ")
+cat("A = moderation of all items. ")
+cat("2MInt = two moderators with an interaction effect; ")
+cat("2MSep = two moderators affecting separate parameter classes ")
+cat("($M_1$ for loadings and $M_2$ for intercepts). ")
+cat("MNLFA = moderated nonlinear factor analysis; ")
+cat("SEM = structural equation modeling; ")
+cat("$\\delta_\\lambda$ = magnitude of loading moderation; ")
+cat("$\\delta_\\nu$ = magnitude of intercept moderation; ")
+cat("$N$ = sample size; ")
+cat("$\\rho$ = indicator reliability.\n")
+
+cat("\\end{tablenotes}\n")
+cat("\n\\vspace{0.4em}\n")
+cat("\\end{threeparttable}\n")
+cat("\\end{table}\n")
+```
+
+### Model Specification 
+
+Data were generated from a single-factor measurement model with four continuous indicators. 
 In the CFA, consistent with parameter ranges examined in previous simulation studies [e.g. @Wolf2013; @Jak2026], baseline factor loadings were fixed to $\lambda = 0.70$, baseline intercepts were fixed to one, and the latent factor variance was fixed to one. 
 Residual variances were fixed such that indicator reliability equaled $\rho = .75.$ at the baseline factor loading of $\lambda=.70$. 
 Because residual variances were held constant while loadings varied under loading moderation, conditional indicator reliability varied accordingly in conditions with metric noninvariance. 
-MNI was introduced by allowing selected factor loadings and/or item intercepts to depend on the moderator.
+MNI was introduced by allowing selected factor loadings and/or item intercepts to to vary continuously as deterministic functions of an observed moderator variable. 
+For each simulated individual, a moderator variable $M \sim \mathcal U(-1,1)$ was sampled from a continuous uniform distribution and transformed into the moderator $Z = h(M)$, where the transformation $h(\cdot)$ determined the functional form of moderation. 
+Measurement parameters were subsequently modeled as linear functions of the transformed moderator. 
+Consequently, any nonlinearity in parameter variation arose exclusively through the transformation $h(\cdot)$. 
 
-Nine population models were investigated that differed in how many item intercepts and how many loadings were moderated (including a model of no moderation at all).
-<!--
+<!--Nine population models were investigated that differed in how many item intercepts and how many loadings were moderated (including a model of no moderation at all).
+
 | Model | Loading moderation | Intercept moderation |
 |-------|--------------------|----------------------|
 |0|none|none|
@@ -257,11 +333,6 @@ cat("\\end{threeparttable}\n")
 cat("\\end{table}\n")
 ```
 -->
-MNI was generated by allowing selected measurement parameters to vary continuously as deterministic functions of an observed moderator variable. 
-For each simulated individual, a moderator variable $M \sim \mathcal U(-1,1)$ was sampled from a continuous uniform distribution and transformed into the moderator $Z = h(M)$, where the transformation $h(\cdot)$ determined the functional form of moderation. 
-Measurement parameters were subsequently modeled as linear functions of the transformed moderator. 
-Consequently, any nonlinearity in parameter variation arose exclusively through the transformation $h(\cdot)$. 
-
 ### Functional forms of moderation
 
 Four moderator functions were considered (see Figure S1 for an illustration):
@@ -295,101 +366,10 @@ This represents a baseline condition, in which there is no informative moderatio
 
 All moderator transformations were bounded to the interval $(-1,1)$, ensuring comparable maximum parameter deviations for a given moderation coefficient, but not necessarily equivalent average parameter variation. The moderation functions are illustrated in Figure S1 in the supplementary material.
 
-## Simulation design
+### Analysis Models 
 
-The simulation employed a fully crossed factorial design in which each data-generating condition was evaluated using all three analysis methods.
-Data-generating conditions varied the population measurement model (how many loadings or intercepts, or both, were subject to moderation), the functional form of that moderation (linear, quadratic, sigmoidal, or null), the magnitude of loading and intercept moderation, and sample size.
-For each combination of data-generating conditions and analysis method, a separate dataset was generated and analyzed using the method specified for that condition, linear MNLFA, quadratic MNLFA, or SEM trees. 
-<!--To keep track of the different population models, we introduced a four-letter coding scheme (see Table \ref{tab:coding-scheme}). 
-Each code first indicates whether factor loadings were moderated, no loading moderation is denoted L0, moderation of two of the four loadings as L2, and moderation of all four loadings as LA. 
-The code then indicates whether item intercepts were moderated, following the same logic: no intercept moderation is denoted I0, moderation of two of the four intercepts as I2, and moderation of all four intercepts as IA. 
-For example, a population model in which all loadings but no intercepts were moderated is denoted LAI0.-->
-Table \ref{tab:simulation_design} summarizes the full set of manipulated factors and their levels.
-
-```{r simulation_design, echo=FALSE, results='asis'}
-simulation_design <- data.frame(
-  Factor = c(
-    "Population model",
-    "Functional form of moderation",
-    "Loading moderation magnitude",
-    "Intercept moderation magnitude",
-    "Sample size",
-    "Indicator reliability",
-    "Baseline factor loading",
-    "Baseline item intercept",
-    "Analysis method"
-  ),
-  Levels = c(
-    "L0I0, LAI0, L0IA, LAIA, L2I0, L0I2, L2I2, LAI0\\_2MInt, LAIA\\_2MSep",
-    "Linear, quadratic, sigmoid, null/no moderation",
-    "$\\delta_\\lambda \\in \\{0.20, 0.30\\}$",
-    "$\\delta_\\nu \\in \\{0.50, 1.00\\}$",
-    "$N \\in \\{300, 500, 700, 1000\\}$",
-    "$\\rho = .75$",
-    "$\\lambda = .70$",
-    "$\\nu = 1$",
-    "Linear MNLFA, quadratic MNLFA, SEM tree"
-  )
-)
-
-cat("\\begin{table}[ht]\n")
-cat("\\centering\n")
-cat("\\begin{threeparttable}\n")
-
-cat("\\caption{Overview of the simulation design.\\label{tab:simulation_design}}\n")
-
-
-cat(
-  knitr::kable(
-    simulation_design,
-    format = "latex",
-    booktabs = TRUE,
-    escape = FALSE,
-    align = c("l", "p{8cm}"),
-    caption = NULL
-  )
-)
-
-
-cat("\n\\begin{tablenotes}[flushleft]\n")
-cat("\\footnotesize\n")
-
-cat("\\item \\textit{Note.} ")
-cat("Population-model codes: L = loading; I = intercept; ")
-cat("0 = no moderation; 2 = moderation of items 1--2; ")
-cat("A = moderation of all items. ")
-cat("2MInt = two moderators with an interaction effect; ")
-cat("2MSep = two moderators affecting separate parameter classes ")
-cat("($M_1$ for loadings and $M_2$ for intercepts). ")
-cat("MNLFA = moderated nonlinear factor analysis; ")
-cat("SEM = structural equation modeling; ")
-cat("$\\delta_\\lambda$ = magnitude of loading moderation; ")
-cat("$\\delta_\\nu$ = magnitude of intercept moderation; ")
-cat("$N$ = sample size; ")
-cat("$\\rho$ = indicator reliability.\n")
-
-cat("\\end{tablenotes}\n")
-cat("\n\\vspace{0.4em}\n")
-cat("\\end{threeparttable}\n")
-cat("\\end{table}\n")
-```
-
-### Primary and exploratory simulation conditions
-
-The simulation design comprised 508 distinct conditions.
-Each condition was evaluated using linear MNLFA, quadratic MNLFA, and SEM trees across 100 replications each.
-
-Inspection of the primary results indicated that several conditions yielded near-ceiling detection rates, limiting differentiation between methods at the preregistered effect sizes. 
-Thus, we added exploratory analyses to examine smaller moderation effect sizes $(\delta_\lambda=.10, \delta_\nu=.25)$. 
-
-In the primary method comparison, the relevant data-generating moderator or moderators were supplied to the SEM trees as candidate partitioning variables. 
-Thus, the comparison focused on how the methods represent moderator-related parameter heterogeneity. 
-Candidate-variable selection was examined separately in a robustness analysis.
-
-## Analysis Models 
-<!--The simulated population conditions were evaluated using two parametrically specified MNLFA analyses, linear MNLFA and quadratic MNLFA, as well as score-based SEM trees.--> 
-All analyses were based on a single-factor measurement model with four continuous indicators $x_1,\ldots,x_4$ and one latent factor $\eta$. 
-The MNLFA analyses evaluated metric and scalar MNI through sequential likelihood-ratio tests, whereas the SEM-tree analyses used separate score-based parameter-instability tests focused on factor loadings and item intercepts.
+All analyses were based on a single-factor measurement model with four continuous indicators $x_1,\ldots,x_4$ and one latent factor $\eta$.
+The MNLFA analyses evaluated metric and scalar MNI through sequential likelihood-ratio tests, whereas the SEM-tree analyses used separate score-based parameter-instability tests focused on factor loadings and item intercepts. 
 
 ### MNLFA
 
@@ -444,7 +424,6 @@ $$
 
 Residual-variance moderation was included as a nuisance component of the fitted MNLFA and was not used to define metric or scalar MNI. 
 No interaction term was included for residual-variance moderation. 
-The latent mean was fixed at zero and was not moderated, and the latent variance was fixed at one.
 
 Metric MNI was evaluated by comparing the unrestricted model with a metric-invariant model in which all moderator effects on the factor loadings were constrained to zero. 
 Moderator effects on item intercepts and residual variances remained freely estimated. 
@@ -458,6 +437,7 @@ All likelihood-ratio tests used $\alpha=.05$.
 <!--The linear and quadratic MNLFA specifications differed only in the transformation $g(\cdot)$ applied to the raw moderators. 
 Linear MNLFA used $g(M)=M$, whereas quadratic MNLFA used $g(M)=2M^2-1$.
 Thus, quadratic MNLFA did not represent a conventional polynomial model containing both linear and squared moderator terms; rather, the quadratically transformed moderators entered otherwise identical moderation equations.-->
+Linear and quadratic MNLFA differed only in the moderator transformation, using $g(M)=M$ and $g(M)=2M^2-1$, respectively.
 The analytical functional form was correctly specified when $g(\cdot)=h(\cdot)$. 
 Accordingly, linear MNLFA matched the linear DGM and quadratic MNLFA matched the quadratic DGM. 
 Because no sigmoid MNLFA was fitted, both specifications were functionally misspecified under sigmoid data-generating conditions. 
@@ -556,8 +536,6 @@ Under complete MI (Model L0I0), rejection rates were generally close to the nomi
 This pattern was observed across the three methods and was comparatively stable across the examined sample sizes and moderator functional forms. 
 Complete condition-specific rejection rates, including Monte Carlo standard errors, are reported in supplementary Table S2. 
 
-\clearpage
-\begin{landscape}
 \begin{figure}[p]
 \centering
 
@@ -574,8 +552,6 @@ Complete condition-specific rejection rates, including Monte Carlo standard erro
 
 \end{figure}
 \vspace{0.4em}
-\end{landscape}
-\clearpage
 
 Statistical power depended strongly on the correspondence between the true functional form of MNI and the moderator specification used in MNLFA. 
 Linear MNLFA generally showed greater power under linear and sigmoid moderation than under quadratic moderation. 

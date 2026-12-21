@@ -24,6 +24,7 @@ header-includes:
   - \renewcommand{\thetable}{S\arabic{table}}
   - \renewcommand{\thefigure}{S\arabic{figure}}
   - \captionsetup{font=small, labelfont=bf}
+  - \usepackage{threeparttable}
 ---
 
 ```{r setup, include=FALSE}
@@ -96,7 +97,7 @@ parameter estimates for the empirical application.
 
 ```{r supplementary-overview}
 tibble(
-  Table = paste0("S", 1:6),
+  Item = c("Figure S1", paste0("Table S", 1:7)),
   Content = c(
     "Moderation functions considered in the simulation study",
     "Rejection rates under complete measurement invariance",
@@ -105,7 +106,7 @@ tibble(
     "Computational runtime and estimation failures",
     "Candidate-variable robustness and multiple-testing benchmark",
     "Baseline CFA parameter estimates",
-    "MNLFA Model Comparison"
+    "MNLFA model fit and measurement invariance tests"
   )
 ) %>%
   kable(
@@ -553,6 +554,7 @@ the model parameters. Dashes indicate that standard errors and
 confidence intervals are not reported for derived parameters.
 SE = standard error; CI = confidence interval.
 
+\clearpage
 
 ```{r load-mnlfa-results, include=FALSE}
 library(dplyr)
@@ -620,6 +622,7 @@ gender_intercept <- gender_summary %>%
   filter(type == "Intercept")
 
 ```
+
 
 ```{r mnlfa-model-comparison-table, echo=FALSE, results='asis', message=FALSE, warning=FALSE}
 library(dplyr)
