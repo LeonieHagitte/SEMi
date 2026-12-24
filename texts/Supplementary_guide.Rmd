@@ -24,6 +24,7 @@ header-includes:
   - \renewcommand{\thetable}{S\arabic{table}}
   - \renewcommand{\thefigure}{S\arabic{figure}}
   - \captionsetup{font=small, labelfont=bf}
+  - \usepackage{threeparttable}
 ---
 
 ```{r setup, include=FALSE}
@@ -90,19 +91,22 @@ options(knitr.kable.NA = "--")
 
 # Overview of supplementary material
 
-The supplementary material provides detailed simulation results
-and parameter estimates for the empirical application.
+The supplementary material provides an illustration of the
+moderation functions, detailed simulation results, and
+parameter estimates for the empirical application.
 
 ```{r supplementary-overview}
 tibble(
-  Table = paste0("S", 1:6),
+  Item = c("Figure S1", paste0("Table S", 1:7)),
   Content = c(
+    "Moderation functions considered in the simulation study",
     "Rejection rates under complete measurement invariance",
     "Condition-specific metric and scalar rejection rates",
     "Condition-specific sequential classification probabilities",
     "Computational runtime and estimation failures",
     "Candidate-variable robustness and multiple-testing benchmark",
-    "Baseline CFA parameter estimates"
+    "Baseline CFA parameter estimates",
+    "MNLFA model fit and measurement invariance tests"
   )
 ) %>%
   kable(
@@ -117,6 +121,92 @@ Tables S2 and S3 are additionally provided as electronic
 supplementary files in CSV format to facilitate further
 inspection and analysis of the condition-specific results.
 
+\clearpage
+
+
+```{r load-figureplot, include=FALSE}
+theme_pub <- function(base_size = 11) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      legend.position = "bottom",
+      panel.grid.minor = element_blank(),
+      panel.grid.major.x = element_blank(),
+      panel.grid.major.y = element_blank(),
+      panel.spacing = unit(.9, "lines"),
+      panel.border = element_rect(color = "grey80", fill = NA, linewidth = .35),
+      strip.background = element_blank(),
+      strip.text = element_text(face = "bold", size = 10),
+      axis.text = element_text(color = "grey25"),
+      axis.text.x = element_text(angle = 30, hjust = 1, vjust = 1),
+      axis.title = element_text(face = "bold", color = "grey15")
+    )
+}
+```
+
+```{r functions-figure1,echo=FALSE,message=FALSE,warning=FALSE,fig.cap="Note. The figure illustrates the linear (solid line), quadratic (long-dashed line), and sigmoidal (short-dashed curve) moderator functions considered in the simulation study. The horizontal dotted line represents the absence of a moderator effect. The functions are shown over the moderator range from $-1$ to $1$, with $h(M)$ representing the moderator effect on a measurement parameter.\\label{fig:plot}",fig.align="center",fig.width=6,fig.height=4,out.width="75%"}
+
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+
+M <- seq(-1, 1, length.out = 500)
+k <- 10
+
+df_h <- tibble(
+  M = M,
+  Linear = M,
+  Quadratic = 2 * M^2 - 1,
+  Sigmoid = -1 + 2 / (1 + exp(-k * M)),
+  Noise = 0
+) |>
+  pivot_longer(
+    cols = -M,
+    names_to = "Function",
+    values_to = "hM"
+  )
+
+fig_plot <- ggplot(
+  df_h,
+  aes(
+    x = M,
+    y = hM,
+    colour = Function,
+    linetype = Function
+  )
+) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(
+    values = c(
+      "linear" = "#343231",
+      "quadratic" = "#343231",
+      "sigmoid" = "#343231"
+    )
+  ) +
+  labs(
+    x = "Moderator M",
+    y = "h(M)",
+    colour = NULL,
+    linetype = NULL
+  ) +
+  theme_pub() +
+  theme(
+    panel.grid = element_blank(),
+    panel.border = element_blank(),
+    axis.line = element_line(
+      linewidth = .3,
+      colour = "#343231"
+    ),
+    legend.position = "none",
+    plot.margin = margin(
+      t = 15,
+      r = 15,
+      b = 15,
+      l = 15
+    )
+  )
+
+fig_plot
+```
 \clearpage
 
 # Supplementary simulation results
@@ -463,3 +553,164 @@ zero for identification. Residual variances were derived from
 the model parameters. Dashes indicate that standard errors and
 confidence intervals are not reported for derived parameters.
 SE = standard error; CI = confidence interval.
+
+\clearpage
+
+```{r load-mnlfa-results, include=FALSE}
+library(dplyr)
+
+mnlfa_results <- readRDS(
+  "C:/Users/Leonie.Hagitte/Desktop/gh/SEMi/future_build/results/mnlfa_results.rds"
+)
+
+fit <- mnlfa_results$fit
+lrt <- mnlfa_results$lrt
+coef <- mnlfa_results$coefficients
+
+# Extract model fit
+unrestricted <- fit %>%
+  filter(Model == "Unrestricted")
+
+metric <- fit %>%
+  filter(Model == "Metric")
+
+scalar <- fit %>%
+  filter(Model == "Scalar")
+
+# Extract likelihood-ratio tests
+metric_test <- lrt %>%
+  filter(Test == "Metric invariance")
+
+scalar_test <- lrt %>%
+  filter(Test == "Scalar invariance")
+
+# Helper function to retrieve coefficients
+get_beta <- function(type, moderator, item) {
+
+  result <- coef %>%
+    filter(
+      .data$type == .env$type,
+      .data$moderator == .env$moderator,
+      .data$item == .env$item
+    )
+
+  if (nrow(result) != 1) {
+    stop("Coefficient not found or not unique.")
+  }
+
+  result$estimate
+}
+
+# Age standard deviation from your analysis
+age_sd <- 9.737268
+
+# Gender summaries
+gender_summary <- coef %>%
+  filter(moderator == "Female") %>%
+  group_by(type) %>%
+  summarise(
+    min_beta = min(estimate),
+    max_beta = max(estimate),
+    max_abs_beta = max(abs(estimate)),
+    .groups = "drop"
+  )
+
+gender_loading <- gender_summary %>%
+  filter(type == "Loading")
+
+gender_intercept <- gender_summary %>%
+  filter(type == "Intercept")
+
+```
+
+
+```{r mnlfa-model-comparison-table, echo=FALSE, results='asis', message=FALSE, warning=FALSE}
+library(dplyr)
+library(knitr)
+
+# Construct model-comparison table
+mnlfa_fit_table <- fit %>%
+  filter(Model %in% c("Unrestricted", "Metric", "Scalar")) %>%
+  mutate(
+    Model = factor(
+      Model,
+      levels = c("Unrestricted", "Metric", "Scalar")
+    )
+  ) %>%
+  arrange(Model) %>%
+  mutate(
+    `-2LL` = sprintf("%.1f", minus2LL),
+    AIC = sprintf("%.1f", AIC),
+    BIC = sprintf("%.1f", BIC)
+  ) %>%
+  select(Model, `-2LL`, AIC, BIC)
+
+# Add likelihood-ratio statistics
+lrt_table <- lrt %>%
+  filter(Test %in% c("Metric invariance", "Scalar invariance")) %>%
+  mutate(
+    Model = if_else(
+      Test == "Metric invariance",
+      "Metric",
+      "Scalar"
+    ),
+    `Delta chi-square` = sprintf("%.2f", Chisq),
+    `Delta df` = as.character(df),
+    p = case_when(
+      is.na(p) ~ "--",
+      p < .001 ~ "< .001",
+      TRUE ~ sprintf("%.3f", p)
+    )
+  ) %>%
+  select(Model, `Delta chi-square`, `Delta df`, p)
+
+mnlfa_fit_table <- mnlfa_fit_table %>%
+  mutate(Model = as.character(Model)) %>%
+  left_join(lrt_table, by = "Model") %>%
+  mutate(
+    across(
+      c(`Delta chi-square`, `Delta df`, p),
+      ~ coalesce(.x, "--")
+    )
+  )
+
+# LaTeX table with APA-style note
+cat("\\begin{table}[htbp]\n")
+cat("\\centering\n")
+cat("\\begin{threeparttable}\n")
+cat("\\caption{MNLFA Model Fit and Measurement Invariance Tests}\n\\label{tab:mnlfa-fit}")
+
+table_latex <- knitr::kable(
+  mnlfa_fit_table,
+  format = "latex",
+  booktabs = TRUE,
+  escape = FALSE,
+  align = c("l", rep("r", 6)),
+  col.names = c(
+    "Model",
+    "$-2LL$",
+    "AIC",
+    "BIC",
+    "$\\Delta\\chi^2$",
+    "$\\Delta df$",
+    "$p$"
+  )
+)
+
+cat(as.character(table_latex), sep = "\n")
+
+cat("\n\\begin{tablenotes}[flushleft]\n")
+cat("\\footnotesize\n")
+cat("\\item \\textit{Note.} ")
+cat("MNLFA = moderated nonlinear factor analysis; ")
+cat("$-2LL$ = negative twice the log-likelihood; ")
+cat("AIC = Akaike information criterion; ")
+cat("BIC = Bayesian information criterion. ")
+cat("Likelihood-ratio tests compare the metric model with the unrestricted model ")
+cat("and the scalar model with the metric model, respectively. ")
+cat("Dashes indicate statistics not applicable to the unrestricted model.\n")
+cat("\\end{tablenotes}\n")
+cat("\n\\vspace{0.4em}\n")
+cat("\\end{threeparttable}\n")
+cat("\\end{table}\n")
+```
