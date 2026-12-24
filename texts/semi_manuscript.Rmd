@@ -1,6 +1,6 @@
 ---
 title: "Testing Measurement Invariance with Continuous Covariates: Comparing Moderated Nonlinear Factor Analysis and Structural Equation Model Trees"
-author: 'Leonie Hagitte$^{1,2,3}$, Andreas M. Brandmaier$^{2,3,4}$'
+author: 'Leonie Hagitte$^{1,2,3,4}$, Andreas M. Brandmaier$^{1,2,4}$'
 date: "2026-09-16"
 
 keywords:
@@ -30,7 +30,7 @@ header-includes:
     Correspondence concerning this article should be addressed to Leonie Hagitte, Email: hagitte@mpib-berlin.mpg.de
     }
   - |
-    \abstract{Establishing measurement invariance (MI) is essential for valid psychological assessments. MI is usually tested across a few predefined groups, yet parameters of a measurement model may vary continuously across participants. Splitting variables at arbitrary cutoffs is often a unsatisfactory solution. We compare two approaches that avoid arbitrary cutoffs: moderated nonlinear factor analysis (MNLFA), which models covariate-dependent measurement parameters using prespecified functional forms, and structural equation model (SEM) trees, which search for data-driven splits. In a preregistered Monte Carlo simulation, we we varied the shape of moderation of loadings and intercepts (none, linear, quadratic, sigmoid), its magnitude, and sample size (N = 300–1,000), and compared linear MNLFA, quadratic MNLFA, and SEM trees. MNLFA detection performance depends on correct specification, whereas SEM trees show consistent sensitivity across moderation functions. Under scalar-only MNI, both MNLFA and SEM trees show inflated metric MI rejection rates despite invariant loadings, with stronger inflation for SEM trees. In an application to CASP-12 quality-of-life data (SHARE Wave 9, N = 65,214), both methods identified age and cultural region, but not gender, as sources of measurement heterogeneity. We conclude that SEM trees are well suited for exploring unknown moderation, whereas MNLFA is better for confirming and quantifying it. }
+    \abstract{Establishing measurement invariance (MI) is essential for valid psychological assessments. MI is usually tested across a few predefined groups, yet parameters of a measurement model may vary continuously across participants. Splitting variables at arbitrary cutoffs is often an unsatisfactory solution. We compare two approaches that avoid arbitrary cutoffs: moderated nonlinear factor analysis (MNLFA), which models covariate-dependent measurement parameters using prespecified functional forms, and structural equation model (SEM) trees, which non-parametrically search for data-driven splits. In a preregistered Monte Carlo simulation, we we varied the shape of moderation of loadings and intercepts (none, linear, quadratic, sigmoid), its magnitude, and sample size (N = 300–1,000), and compared linear MNLFA, quadratic MNLFA, and SEM trees. MNLFA detection performance depends on correct specification, whereas SEM trees show consistent sensitivity across moderation functions. Under scalar-only MNI, both MNLFA and SEM trees show inflated metric MI rejection rates despite invariant loadings, with stronger inflation for SEM trees. In an application to CASP-12 quality-of-life data (SHARE Wave 9, N = 65,214), both methods identified age and cultural region, but not gender, as sources of measurement noninvariance. We conclude that SEM trees are well suited for exploring unknown moderation, whereas MNLFA is better for confirming and quantifying it. }
   - |
   - \keywords{Measurement invariance, moderated nonlinear factor analysis, structural equation model trees, continuous moderators, Monte Carlo simulation}
   - \usepackage{placeins}
@@ -63,23 +63,21 @@ Unlike weight or height of a person, latent constructs like these cannot be obse
 Instead, they are inferred from indicators, typically responses to self-report items, using measurement models. 
 If these measures function differently across the individuals or contexts being compared, it is as though the same construct were being measured with different yardsticks. 
 Any observed differences would therefore be difficult to interpret and could not serve as a reliable basis for drawing meaningful conclusions.-->
-Such differences may reflect genuine differences in the underlying construct, artifacts of the measurement process, or a combination of both, with no reliable way to disentangle these sources after the fact.
-[@Flake2020; @Flake2017; @Cheung2002; @Meredith1993]. 
-This is the problem of measurement invariance (MI). 
-The question of whether a measurement model operates equivalently across individuals, groups, contexts, or occasions [@Meredith1993].
+Such differences may reflect genuine differences in the underlying construct, artifacts of the measurement process, or a combination of both, with no reliable way to disentangle these sources after the fact [@Flake2020; @Flake2017; @Cheung2002; @Meredith1993]. 
+This is the problem of measurement invariance (MI): The question of whether a measurement model operates equivalently across individuals, groups, contexts, or occasions [@Meredith1993].
 <!--Far from being just a technical requirement,-->MI is essential for comparing latent means, variances, covariances, or structural relations such as regressions on a latent level; which is to say, a precondition for much correlational, experimental, and longitudinal research designs [@Putnick2016; @Little1997].  
 
-Yet conventional approaches to testing MI assume that measurement heterogeneity is categorical, comparing measurement parameters across predefined groups (e.g., sex, treatment arm, or age group). 
-While appropriate when group boundaries are theoretically meaningful, this assumption is often at odds with the continuous nature of important sources of measurement heterogeneity, such as age, and their relationship to measurement parameters is rarely known in advance. 
+Yet conventional approaches to testing MI assume that measurement noninvariance is categorical, comparing measurement parameters across predefined groups (e.g., sex, treatment arm, or age group). 
+While appropriate when group boundaries are theoretically meaningful, this assumption is often at odds with the continuous nature of important sources of measurement noninvariance, such as age, and their relationship to measurement parameters is rarely known in advance. 
 
-This leaves researchers facing a dilemma: how can measurement heterogeneity across a continuous covariate be detected and characterized without committing to a specific functional form in advance or relying on an arbitrary cutoffs? 
+This leaves researchers facing a dilemma: how can measurement noninvariance across a continuous covariate be detected and characterized without relying on an arbitrary cutoffs? 
 Two recent approaches, moderated nonlinear factor analysis (MNLFA) and Structural Equation Model trees (SEM trees), offer ways to incorporate continuous covariate into tests of measurement invariance, and it is their comparative strengths and limitations that this paper investigates.
 
 ## Classical Measurement Invariance Testing 
 <!--
 Structural equation models (SEMs) are a principled framework for defining latent constructs and their relations to observed indicators [@Kline2023; @Bollen2011; @tarka2018]. 
 Within a SEM, the measurement model specifies how latent factors relate to their manifest indicators, separating construct-related variance from measurement error and thereby providing a basis for evaluating measurement quality [@Bollen1989].-->
-Classical MI testing builds on the Structural equation modeling (SEM) framework [@Kline2023; @Bollen2011; @tarka2018; @Bollen1989] in a confirmatory way. 
+Classical MI testing builds on the Structural equation modeling (SEM) framework [@Kline2023; @Bollen2011; @Bollen1989] in a confirmatory way. 
 Researchers specify a measurement model, typically a confirmatory factor analysis (CFA), reflecting substantive hypotheses about the construct of interest, partitioning the sample by a categorical grouping variable and testing increasingly restrictive equality constraints across groups. 
 This multiple-group CFA (MGCFA) approach is the most widely used method for evaluating MI [e.g., @Cheung2002; @Putnick2016]. 
 It proceeds testing through a hierarchy of invariance levels with increasingly stronger assumptions: _configural invariance_ (the same structural pattern holds in all groups), metric invariance (factor loadings are additionally equal, indicating that items relate to the construct with the same strength across groups), _scalar invariance_ (item intercepts are additionally equal, establishing a common scale unit and origin needed for comparing latent means) [@Little1997], and _residual_ or _strict invariance_ (residual variances are additionally equal, so that any remaining group differences reflect the construct rather than differential measurement error) [@Cheung2002; @Widaman1997]. 
@@ -87,12 +85,12 @@ The required level of invariance depends on the inference of interest, for examp
 <!--
 Because MGCFA tests invariance across predefined groups, it is well suited to settings with theoretically meaningful categorical distinctions, such as treatment conditions, demographic categories, or discrete measurement occasions.
 It  is less suitable for continuous variables such as age, where imposing arbitrary cutoffs can obscure both the location and the pattern of measurement non-invariance along the underlying continuum. 
-This highlights the need for methods that can capture such heterogeneity without relying on predefined groups or prespecified functional forms.-->
+This highlights the need for methods that can capture such noninvariance without relying on predefined groups or prespecified functional forms.-->
 
 ## Moderated Nonlinear Factor Analysis 
 
 MNLFA meets the need to include continuous moderators by modeling factor loadings, intercepts, and other measurement parameters as functions of observed covariates, including continuous characteristics [@Bauer2009; @Bauer2017]. 
-<!--MNLFA extends conventional group-based invariance testing by representing measurement heterogeneity without imposing arbitrary group boundaries.-->
+<!--MNLFA extends conventional group-based invariance testing by representing measurement noninvariance without imposing arbitrary group boundaries.-->
 MNI is conceptualized as moderation of the measurement model itself by variables exogenous to the model. 
 If measurement parameters are found to differ as a function of these moderator variables, the measurement model no longer operates equivalently across individuals and therefore violates MI [@Bauer2017; @Kolbe2024].
 
@@ -108,18 +106,18 @@ This increased flexibility comes at the cost of more demanding specification req
 Like MGCFA, MNLFA constitutes a confirmatory approach to the assessment of MI [@Bauer2017]. 
 In practice, at least three sets of decisions are required. 
 First, the measurement model must be specified, including the latent structure and the relationships between latent and observed variables. 
-Second, one or more moderator variables must be selected to represent potential sources of heterogeneity in the measurement process. 
+Second, one or more moderator variables must be selected to represent potential sources of noninvariance in the measurement process. 
 Third, moderation functions must be specified for all parameters that are allowed to vary as a function of the moderator. 
 This includes determining which parameters are moderated as well as specifying the functional form of each moderation effect (e.g., linear, quadratic, or another parametric form). 
 Consequently, the detection of MNI depends not only on the choice of moderator variables but also on the assumptions made about how these moderators influence the model parameters [@Bauer2009; @Bauer2017].
   
-<!--This specification becomes challenging when there is limited prior knowledge about which candidate covariates are associated with measurement parameters, which parameters exhibit heterogeneity, or what functional forms characterize these relationships. 
-Such settings motivate methods that can explore parameter heterogeneity without requiring these moderation relationships to be fully specified a priori. -->
+<!--This specification becomes challenging when there is limited prior knowledge about which candidate covariates are associated with measurement parameters, which parameters exhibit noninvariance, or what functional forms characterize these relationships. 
+Such settings motivate methods that can explore parameter noninvariance without requiring these moderation relationships to be fully specified a priori. -->
 
 ## Structural Equation Model Trees 
 
 SEM trees were originally introduced by @Brandmaier2013 as a method for identifying important covariates  and their interactions within SEMs to explain heterogeneity, e.g. by identifying moderators of model parameters in a SEM. 
-Subsequent developments further improved the methodology and expanded its applicability [@Arnold2021; @Brandmaier2016]. 
+Subsequent developments further improved the methodology and expanded its applicability, with score-based tests [@Arnold2021] and SEM forests [@Brandmaier2016]. 
 
 <!--Notably, SEM Trees were not developed as a dedicated methods to investigate MI but as a generic strategy for exploring heterogeneity.-->
 Because violations of MI manifest as systematic heterogeneity in parameters of the measurement model, SEM trees are by design well suited for detecting such effects.
@@ -132,17 +130,17 @@ Unlike many other tree-based methods, SEM trees can accommodate models with late
 
 Unlike MGCFA and MNLFA, SEM trees offer a more exploratory approach to the assessment of MI. 
 Similar to these methods though, SEM trees require the researcher to specify a measurement model a priori.
-Other than that, researchers only need to provide a set of candidate variables that may account for heterogeneity in the data. 
+Other than that, researchers only need to provide a set of candidate variables that may account for noninvariance in the data. 
 These variables may be numerous and can be either categorical or continuous.   
-<!--Similar to MGCFA, researchers first specify a measurement model and identify variables that may account for heterogeneity. 
+<!--Similar to MGCFA, researchers first specify a measurement model and identify variables that may account for noninvariance. 
 The crucial difference is that MGCFA requires the researcher to select a specific categorical grouping variable, whereas SEM trees can evaluate a large set of candidate variables simultaneously and determine which, if any, are associated with violations of MI. -->
-Moreover, SEM trees can accommodate heterogeneity generated by nonlinear forms of moderation without requiring the functional form to be specified parametrically. 
-They do so by approximating non-linearity with the recursive splits into sub groups. 
+Moreover, SEM trees can accommodate noninvariance generated by nonlinear forms of moderation without requiring the functional form to be specified parametrically. 
+They do so by approximating non-linearity with recursive splits of the sample into sub groups. 
 
 ## Present Study 
 
 The present simulation investigates how differences between MNLFA and SEM trees affect their ability to detect and correctly identify the level of MNI associated with continuous moderators.
-Although their methodological properties suggest differences in their sensitivity to different forms of parameter heterogeneity, it remains unclear how pronounced these differences are under varying data-generating conditions.
+Although their methodological properties suggest differences in their sensitivity to different forms of parameter noninvariance, it remains unclear how pronounced these differences are under varying data-generating conditions.
 In particular, detecting systematic parameter heterogeneity may not necessarily require accurately representing its underlying functional form.
 Moreover, detecting MNI does not guarantee that the method correctly identifies whether heterogeneity affects factor loadings or item intercepts.
 
@@ -164,7 +162,7 @@ Age offers a natural comparison case: MGCFA requires discretizing it into groups
 
 ### Simulation design
 
-Table \ref{tab:simulation_design} summarizes the primary simulation design, including the nine population models and the manipulated factors. 
+Table \ref{tab:simulation_design} summarizes the primary simulation design, including the nine population models that differed by the level at which MI was violated and the number of items that were concerned as well as the additionally manipulated factors. 
 <!--The simulation design comprised 508 distinct conditions.
 Each condition was evaluated using linear MNLFA, quadratic MNLFA, and SEM trees across 100 replications each.--> 
 Inspection of the primary results indicated that several conditions yielded near-ceiling detection rates, limiting differentiation between methods at the preregistered effect sizes. 
@@ -369,7 +367,7 @@ All moderator transformations were bounded to the interval $(-1,1)$, ensuring co
 ### Analysis Models 
 
 All analyses were based on a single-factor measurement model with four continuous indicators $x_1,\ldots,x_4$ and one latent factor $\eta$.
-The MNLFA analyses evaluated metric and scalar MNI through sequential likelihood-ratio tests, whereas the SEM-tree analyses used separate score-based parameter-instability tests focused on factor loadings and item intercepts. 
+The MNLFA analyses evaluated metric and scalar MNI through sequential likelihood-ratio tests, whereas the SEM-tree analyses used separate score-based parameter-instability tests [@Arnold2021]focused on factor loadings and item intercepts. 
 
 ### MNLFA
 
@@ -459,7 +457,6 @@ The metric and scalar SEM trees therefore constituted separate parameter-focused
 <!--Accordingly, the two analyses differed in the parameter classes targeted by their instability tests, rather than in the imposition of successive measurement-invariance constraints. -->
 
 Recursive partitioning used score-based parameter-instability tests with $\alpha=.05$, Bonferroni adjustment for multiple testing, a maximum tree depth of three, and a minimum node size of 50.
-
 In the primary comparison, SEM trees were supplied with the relevant raw moderator $M_1$, or moderators $M_1$ and $M_2$, as candidate partitioning variables. 
 <!--The candidate-variable specification remained unchanged across functional forms within each population model, whereas the true relationships between the moderators and measurement parameters varied according to the data-generating transformation $Z=h(M)$. 
 SEM trees therefore approximated the resulting parameter heterogeneity through recursive partitioning of the original moderator space. 
@@ -749,7 +746,7 @@ The true moderator alone was selected in `r robustness_pct("true_only_selected_r
 Noise predictors were selected without the true moderator in `r robustness_pct("noise_without_true_rate")`% of replications. 
 Overall, at least one noise predictor was selected in `r robustness_pct("any_noise_selected_rate")`% of replications.
 
-For comparison, testing 10 candidate moderators in MNLFA at  `r sprintf("%.2f", mnlfa_multiplicity$alpha)` would give a `r multiplicity_pct("fwer_independent")`% chance of at least one false rejection under independence; a Bonferroni correction `r sprintf("%.3f", mnlfa_multiplicity$alpha_bonferroni)` brings this down to `r multiplicity_pct("fwer_independent_bonferroni")`%, but at the cost of power (see also supplementary Table S5). 
+For comparison, testing 10 candidate moderators in MNLFA at  `r sprintf("%.2f", mnlfa_multiplicity$alpha)` would give a `r multiplicity_pct("fwer_independent")`% chance of at least one false rejection under independence; a Bonferroni correction ($\alpha$ = `r sprintf("%.3f", mnlfa_multiplicity$alpha_bonferroni)`) brings this down to `r multiplicity_pct("fwer_independent_bonferroni")`%, but at the cost of power (see also supplementary Table S5). 
 
 # Illustrative Application: Quality of Life (CASP-12)
 
@@ -887,7 +884,7 @@ Subsequently constraining intercept-moderation effects to zero resulted in a fur
 Thus, scalar invariance was also not supported. 
 Overall, the model comparisons indicated that both factor loadings and item intercepts varied as a function of the included moderators. 
 
-Inspection of the moderation coefficients suggested that loading non-invariance was particularly associated with cultural cluster and age, whereas gender-related differences were comparatively small (table \ref{tab:mnlfa-coefficients}). 
+Inspection of the moderation coefficients suggested that loading non-invariance was particularly associated with cultural cluster and age, whereas gender-related differences were comparatively small (Table \ref{tab:mnlfa-coefficients}). 
 
 ```{r mnlfa-coefficient-table, echo=FALSE, results='asis', message=FALSE, warning=FALSE}
 library(dplyr)
@@ -1123,7 +1120,7 @@ metric_age_right <- age_mean + metric_age_right_z * age_sd
 ``` 
 
 The baseline four-factor model used for the SEM tree analyses converged successfully ($N$ = `r fmt(baseline_N, 0)`, `r baseline_npar` free parameters, (-2LL) = `r fmt(baseline_minus2LL, 0)`<!--, AIC = `r fmt(baseline_AIC, 0)`, BIC = `r fmt(baseline_BIC, 0)`)-->. <!--65{,}215$, 42 free parameters, $-2LL=1{,}801{,}399, AIC =1{,}801{,}483, BIC =1{,}801{,}864$). -->
-The score-guided SEM tree analyses also indicated parameter heterogeneity at both the metric and scalar levels ($p_{metric}$ = `r fmt_p(metric_p)` and $p_{scalar}$ = `r fmt_p(scalar_p)`, respectively; see Figures \ref{fig:metric-tree} \&\ref{fig:scalar-tree}). 
+The score-guided SEM tree analyses also indicated parameter heterogeneity at both the metric and scalar levels ($p_{metric}$ = `r fmt_p(metric_p)` and $p_{scalar}$ = `r fmt_p(scalar_p)`, respectively; see Figures \ref{fig:metric-tree} and \ref{fig:scalar-tree}). 
 
 For metric invariance, cultural cluster was selected as the first partitioning variable by the trees, "`r paste(metric_split_groups, collapse = " and ")`" separating Western and Nordic countries from Southern and Eastern countries ($LR$ = `r fmt(metric_LR, 2)`; $df$ = `r metric_df`). <!--5988.70; df=8)$--> 
 Within both resulting branches, the next partition was based on age, at approximately `r fmt(metric_age_left, 1)` years. 
@@ -1212,8 +1209,8 @@ SEM trees, in contrast, showed comparatively stable power across linear, quadrat
 Thus, the methods ability to detect measurement heterogeneity, depends on whether its functional form is well assumed in advance and whether localizing MNI to loadings or intercepts was of primary interest. 
 <!--For MNLFA, the dependence on functional form specification was particularly pronounced. 
 Linear MNLFA performed well for linear and sigmoid effects but poorly for quadratic effects, whereas the quadratic specification showed the complementary pattern. -->
-However, the poor performance of linear MNLFA under quadratic moderation should be interpreted in light of the specific quadratic function used in the simulation ($h(M)=2M^2-1$). 
-Because this function is symmetric around zero, it cannot be captured by a linear moderation term when the moderator distribution is symmetric around zero. 
+However, the poor performance of linear MNLFA under quadratic moderation should be interpreted in light of the specific quadratic function used in the simulation. 
+Because the specific quadratic form used is symmetric around zero, it cannot be captured by a linear moderation term when the moderator distribution is symmetric around zero. 
 Other quadratic functions with a nonzero linear component could be better approximated by linear MNLFA, potentially resulting in higher detection power.
 The strong performance of linear MNLFA under sigmoid moderation should also be interpreted in light of the specific moderator range and steepness used in the data-generating model. 
 Within the simulated range, a substantial portion of the sigmoid relationship was approximately linear, allowing the linear specification to capture much of the induced moderation. 
@@ -1371,8 +1368,8 @@ The publication was funded by the Open Access budget of MSB Medical School Berli
 
 ## Declaration of generative AI use 
 
-The authors declare that, in line with journal guidelines, large language models (i.e. GPT-6.2 and ) were used during research and manuscript preperation. 
-Llms wer used for copyediting and improvement of flow, as well as for software coding assistance as well as resolving programming bugs. 
+The authors declare that, in line with journal guidelines, large language models (i.e. GPT-6.2 and Claude Sonnet and Opus 5.6) were used during research and manuscript preperation. 
+LLMs were used for copyediting and improvement of flow, as well as for software coding assistance as well as resolving programming bugs. 
 The authors reviewed and verified all contents on originality and accuracy, the authors take full responsibility for the integrity of the content, including accuracy of references.
 
 ## Declaration of Competing Interests 
